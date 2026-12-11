@@ -26,6 +26,7 @@ services:
 
   producer:
     build: ./producer
+    restart: unless-stopped
     environment:
       DB_HOST: postgres
       DB_PORT: "5432"
@@ -47,6 +48,7 @@ services:
 
   consumer:
     build: ./consumer
+    restart: unless-stopped
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: "5672"

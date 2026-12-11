@@ -2,6 +2,7 @@ import json
 import os
 import signal
 import sys
+import time
 
 import pika
 import psycopg
@@ -46,12 +47,27 @@ def handle_message(db, body):
         cur.execute(UPSERT_SQL, (short_code, day, referrer))
 
 
+def connect_with_retry(connect_fn, stop, label, delay=3):
+    """Keep trying to connect until it works or the worker is told to stop."""
+    while not stop.is_set():
+        try:
+            return connect_fn()
+        except Exception as exc:  # noqa: BLE001 — retry transient startup failures
+            print(f"{label} no disponible, reintentando en {delay}s: {exc}", file=sys.stderr, flush=True)
+            time.sleep(delay)
+    return None
+
+
 def main():
     stop = StopFlag()
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
 
-    db = psycopg.connect(DATABASE_URL, autocommit=True)
+    db = connect_with_retry(
+        lambda: psycopg.connect(DATABASE_URL, autocommit=True), stop, "postgres"
+    )
+    if db is None:
+        return 0
 
     credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASSWORD)
     parameters = pika.ConnectionParameters(
@@ -61,7 +77,13 @@ def main():
         heartbeat=30,
         blocked_connection_timeout=30,
     )
-    connection = pika.BlockingConnection(parameters)
+    connection = connect_with_retry(
+        lambda: pika.BlockingConnection(parameters), stop, "rabbitmq"
+    )
+    if connection is None:
+        db.close()
+        return 0
+
     channel = connection.channel()
     channel.queue_declare(queue=QUEUE, durable=True)
     channel.basic_qos(prefetch_count=1)
