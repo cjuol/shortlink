@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,6 +63,26 @@ class QrRendererTest {
         assertNotNull(decoder.decode(renderer.render(encoder.encode(url), QrStyle.ARTISTICO, lg, "#1f9d56", "#ffffff")));
         assertTrue(Files.exists(dir.resolve("qr-classic.png")));
         assertTrue(Files.exists(dir.resolve("qr-artistico.png")));
+    }
+
+    @Test
+    void artisticoUsesImageColorsNotUserColors() throws Exception {
+        String url = "http://shortlink.cjuol.es/AbC1234";
+        BufferedImage redLogo = solidLogo(new Color(200, 30, 30));
+        String svg = renderer.render(encoder.encode(url), QrStyle.ARTISTICO, redLogo, "#1f9d56", "#0a0e0c");
+        assertFalse(svg.contains("#1f9d56"), "el artístico no debe usar el color del usuario");
+        assertFalse(svg.contains("#0a0e0c"), "el artístico no debe usar el fondo del usuario");
+        assertTrue(svg.contains("#C81E1E"), "el artístico debe usar el color de la imagen");
+        assertEquals(url, decoder.decode(svg));
+    }
+
+    private BufferedImage solidLogo(Color c) {
+        BufferedImage img = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = img.createGraphics();
+        g.setColor(c);
+        g.fillRect(0, 0, 200, 200);
+        g.dispose();
+        return img;
     }
 
     private BufferedImage logo(boolean light) {
