@@ -29,7 +29,6 @@ public class SvgQrRenderer {
 
     private static final double CORNER_RADIUS = 0.4;
     private static final double LOGO_FRACTION = 0.18;
-    private static final int HALFTONE_THRESHOLD = 128;
 
     public String render(EncodedQr qr, QrStyle style, BufferedImage logo, String fgColor, String bgColor) {
         return render(qr, style, logo, fgColor, bgColor, QrVariant.FULL);
@@ -37,13 +36,16 @@ public class SvgQrRenderer {
 
     public String render(EncodedQr qr, QrStyle style, BufferedImage logo, String fgColor, String bgColor,
                          QrVariant variant) {
-        String fg = color(fgColor, "#000000");
-        String bg = color(bgColor, "#ffffff");
+        // El estilo artístico ignora los colores del usuario: reproduce los colores de la
+        // imagen y usa negro/blanco solo para el bit lógico (contraste que se lee).
+        boolean artistico = style == QrStyle.ARTISTICO;
+        String fg = artistico ? "#000000" : color(fgColor, "#000000");
+        String bg = artistico ? "#ffffff" : color(bgColor, "#ffffff");
         int dimension = qr.dimension();
         int total = (dimension + 2 * QUIET_ZONE) * SCALE;
 
-        boolean[][] halftone = null;
-        if (style == QrStyle.ARTISTICO && logo != null) {
+        int[][] halftone = null;
+        if (artistico && logo != null) {
             halftone = buildHalftone(logo, 3 * dimension);
         }
 
@@ -100,7 +102,7 @@ public class SvgQrRenderer {
     }
 
     private void renderHalftone(StringBuilder sb, int px, int py, int mx, int my,
-                                boolean dark, boolean[][] halftone, String fg, String bg, QrVariant variant) {
+                                boolean dark, int[][] halftone, String fg, String bg, QrVariant variant) {
         for (int sy = 0; sy < SCALE; sy++) {
             for (int sx = 0; sx < SCALE; sx++) {
                 // FULL: solo el centro es el bit lógico. CONSERVATIVE: centro + cruz (5) son lógicos,
@@ -108,13 +110,18 @@ public class SvgQrRenderer {
                 boolean logical = variant == QrVariant.CONSERVATIVE
                         ? (sx == 1 || sy == 1)
                         : (sx == 1 && sy == 1);
-                boolean subDark = logical ? dark : halftone[3 * my + sy][3 * mx + sx];
-                rect(sb, px + sx, py + sy, 1, 1, subDark ? fg : bg);
+                String fill;
+                if (logical) {
+                    fill = dark ? fg : bg;
+                } else {
+                    fill = colorHex(halftone[3 * my + sy][3 * mx + sx]);
+                }
+                rect(sb, px + sx, py + sy, 1, 1, fill);
             }
         }
     }
 
-    private boolean[][] buildHalftone(BufferedImage logo, int size) {
+    private int[][] buildHalftone(BufferedImage logo, int size) {
         BufferedImage scaled = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = scaled.createGraphics();
         try {
@@ -123,18 +130,17 @@ public class SvgQrRenderer {
         } finally {
             g.dispose();
         }
-        boolean[][] ht = new boolean[size][size];
+        int[][] ht = new int[size][size];
         for (int y = 0; y < size; y++) {
             for (int x = 0; x < size; x++) {
-                int rgb = scaled.getRGB(x, y);
-                int r = (rgb >> 16) & 0xFF;
-                int gg = (rgb >> 8) & 0xFF;
-                int b = rgb & 0xFF;
-                int lum = (r + gg + b) / 3;
-                ht[y][x] = lum < HALFTONE_THRESHOLD;
+                ht[y][x] = scaled.getRGB(x, y) & 0xFFFFFF;
             }
         }
         return ht;
+    }
+
+    private String colorHex(int rgb) {
+        return String.format(Locale.ROOT, "#%06X", rgb);
     }
 
     private void appendLogo(StringBuilder sb, BufferedImage logo, int total, String bg) {
