@@ -64,6 +64,32 @@
   button:hover { background: var(--accent-dim); color: #fff; }
   button.secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); }
   button.secondary:hover { background: var(--surface-2); }
+  a.button {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    background: var(--accent);
+    color: #07130c;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: .95rem;
+    padding: 12px 20px;
+    cursor: pointer;
+  }
+  a.button:hover { background: var(--accent-dim); color: #fff; }
+  a.button.secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  a.button.secondary:hover { background: var(--surface-2); }
+  .qr { margin-top: 14px; }
+  .qr img {
+    display: block;
+    width: 160px;
+    height: 160px;
+    background: #fff;
+    border-radius: 6px;
+    padding: 6px;
+  }
   .result { margin-top: 18px; display: none; }
   .result.show { display: block; }
   .result .short-url {
@@ -112,9 +138,13 @@
       </form>
       <div class="result" id="create-result">
         <div class="short-url" id="short-url"></div>
+        <div class="qr">
+          <img id="qr-img" alt="Código QR del enlace" />
+        </div>
         <div class="actions">
           <button type="button" class="secondary" id="copy-btn">copiar</button>
           <button type="button" class="secondary" id="stats-btn">ver analítica</button>
+          <a class="button secondary" id="qr-download" download>descargar QR</a>
         </div>
       </div>
       <div class="error" id="create-error"></div>
@@ -125,7 +155,7 @@
     <h2>analítica de un enlace</h2>
     <div class="card">
       <form id="stats-form">
-        <input id="code" placeholder="código corto (p. ej. aBcD123)" aria-label="Código del enlace" />
+        <input id="code" placeholder="código o URL (p. ej. aBcD123)" aria-label="Código o URL del enlace" />
         <button type="submit">consultar</button>
       </form>
       <div class="stats" id="stats">
@@ -191,6 +221,10 @@
       const link = await createShort(document.getElementById("url").value.trim());
       lastCode = link.shortCode;
       shortUrl.textContent = link.shortUrl;
+      document.getElementById("qr-img").src = link.qrUrl;
+      const qrDownload = document.getElementById("qr-download");
+      qrDownload.href = link.qrUrl;
+      qrDownload.download = link.shortCode + ".png";
       show(createResult);
     } catch (err) {
       createError.textContent = err.message;
@@ -223,7 +257,10 @@
       document.getElementById("browser-table").hidden = s.byBrowser.length === 0;
       document.getElementById("stats").classList.add("show");
     }).catch((err) => {
-      statsError.textContent = err.message;
+      const msg = err.message || "";
+      statsError.textContent = msg.includes("No link found")
+        ? "Enlace no encontrado. Pega el código corto o la URL completa del enlace."
+        : msg;
       show(statsError);
     });
   }
@@ -266,9 +303,15 @@
     }
   }
 
+  function extractCode(input) {
+    let value = input.trim().replace(/\/+$/, "");
+    const segments = value.split("/").filter(Boolean);
+    return segments.length ? segments[segments.length - 1] : value;
+  }
+
   statsForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const code = document.getElementById("code").value.trim();
+    const code = extractCode(document.getElementById("code").value);
     if (!code) return;
     renderStats(code);
   });
