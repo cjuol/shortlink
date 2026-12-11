@@ -28,7 +28,7 @@ cliente ──GET /{code}──▶ producer (Spring Boot) ──publica ClickEve
 | POST   | `/api/links`                | Crea un enlace corto `{"url": "...", "logo": "<base64>", "fgColor": "#RRGGBB", "bgColor": "#RRGGBB", "style": "classic\|marca\|artistico"}` (opcionales; `style` por defecto `classic`) |
 | GET    | `/{code}`                   | Redirige y emite un evento de click      |
 | GET    | `/api/links/{code}/stats`   | Métricas: total, por día, hora, referrer, dispositivo, navegador y país |
-| GET    | `/api/links/{code}/qr`      | Código QR del enlace (SVG)               |
+| GET    | `/api/links/{code}/qr`      | Código QR del enlace (SVG). **Público** (sin JWT): se carga con `<img src>` y solo reproduce la URL corta, que ya redirige pública |
 | POST   | `/api/links/qr-preview`     | Previsualiza un QR (SVG) sin guardar `{"data": "...", "logo": "<base64>", "fgColor": "#RRGGBB", "bgColor": "#RRGGBB", "style": "..."}` |
 
 ## Estilos de QR
