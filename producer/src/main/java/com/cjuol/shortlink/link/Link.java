@@ -63,6 +63,10 @@ public class Link {
         return longUrl;
     }
 
+    public void setLongUrl(String longUrl) {
+        this.longUrl = longUrl;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }

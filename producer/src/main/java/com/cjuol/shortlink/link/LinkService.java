@@ -1,5 +1,9 @@
 package com.cjuol.shortlink.link;
 
+import com.cjuol.shortlink.stats.ClickAggregateRepository;
+import com.cjuol.shortlink.stats.ClickCountryRepository;
+import com.cjuol.shortlink.stats.ClickDeviceRepository;
+import com.cjuol.shortlink.stats.ClickHourRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +21,25 @@ public class LinkService {
 
     private final LinkRepository linkRepository;
     private final LogoCodec logoCodec;
+    private final ClickAggregateRepository clickAggregateRepository;
+    private final ClickDeviceRepository clickDeviceRepository;
+    private final ClickHourRepository clickHourRepository;
+    private final ClickCountryRepository clickCountryRepository;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
-    public LinkService(LinkRepository linkRepository, LogoCodec logoCodec) {
+    public LinkService(LinkRepository linkRepository, LogoCodec logoCodec,
+                       ClickAggregateRepository clickAggregateRepository,
+                       ClickDeviceRepository clickDeviceRepository,
+                       ClickHourRepository clickHourRepository,
+                       ClickCountryRepository clickCountryRepository) {
         this.linkRepository = linkRepository;
         this.logoCodec = logoCodec;
+        this.clickAggregateRepository = clickAggregateRepository;
+        this.clickDeviceRepository = clickDeviceRepository;
+        this.clickHourRepository = clickHourRepository;
+        this.clickCountryRepository = clickCountryRepository;
     }
 
     @Transactional
@@ -49,6 +65,23 @@ public class LinkService {
                         (Instant) row[2],
                         (long) row[3]))
                 .toList();
+    }
+
+    @Transactional
+    public Link updateDestination(String shortCode, String newUrl) {
+        Link link = resolve(shortCode);
+        link.setLongUrl(newUrl);
+        return linkRepository.save(link);
+    }
+
+    @Transactional
+    public void delete(String shortCode) {
+        Link link = resolve(shortCode);
+        clickAggregateRepository.deleteByShortCode(shortCode);
+        clickDeviceRepository.deleteByShortCode(shortCode);
+        clickHourRepository.deleteByShortCode(shortCode);
+        clickCountryRepository.deleteByShortCode(shortCode);
+        linkRepository.delete(link);
     }
 
     private String generateUniqueCode() {

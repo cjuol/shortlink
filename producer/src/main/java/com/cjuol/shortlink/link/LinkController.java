@@ -8,7 +8,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -41,6 +43,19 @@ public class LinkController {
     @GetMapping("/api/links")
     public List<LinkSummary> list() {
         return linkService.listLinks();
+    }
+
+    @PatchMapping("/api/links/{shortCode:[A-Za-z0-9]{7}}")
+    public ResponseEntity<LinkResponse> update(@PathVariable String shortCode,
+                                               @Valid @RequestBody UpdateLinkRequest request) {
+        Link link = linkService.updateDestination(shortCode, request.url());
+        return ResponseEntity.ok(toResponse(link));
+    }
+
+    @DeleteMapping("/api/links/{shortCode:[A-Za-z0-9]{7}}")
+    public ResponseEntity<Void> delete(@PathVariable String shortCode) {
+        linkService.delete(shortCode);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{shortCode:[A-Za-z0-9]{7}}")

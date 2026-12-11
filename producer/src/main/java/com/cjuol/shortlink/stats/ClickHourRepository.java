@@ -11,4 +11,6 @@ public interface ClickHourRepository extends JpaRepository<ClickHour, Long> {
     @Query("select h.hour, sum(h.count) from ClickHour h " +
             "where h.shortCode = :shortCode group by h.hour order by h.hour")
     List<Object[]> hourlyClicks(@Param("shortCode") String shortCode);
+
+    void deleteByShortCode(String shortCode);
 }

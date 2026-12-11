@@ -15,4 +15,6 @@ public interface ClickDeviceRepository extends JpaRepository<ClickDevice, Long> 
     @Query("select d.browser, sum(d.count) from ClickDevice d " +
             "where d.shortCode = :shortCode group by d.browser order by sum(d.count) desc")
     List<Object[]> browserClicks(@Param("shortCode") String shortCode);
+
+    void deleteByShortCode(String shortCode);
 }

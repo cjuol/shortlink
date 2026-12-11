@@ -11,4 +11,6 @@ public interface ClickCountryRepository extends JpaRepository<ClickCountry, Long
     @Query("select c.country, sum(c.count) from ClickCountry c " +
             "where c.shortCode = :shortCode group by c.country order by sum(c.count) desc")
     List<Object[]> countryClicks(@Param("shortCode") String shortCode);
+
+    void deleteByShortCode(String shortCode);
 }

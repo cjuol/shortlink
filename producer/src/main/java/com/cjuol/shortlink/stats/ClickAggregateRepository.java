@@ -18,4 +18,6 @@ public interface ClickAggregateRepository extends JpaRepository<ClickAggregate, 
     @Query("select a.referrer, sum(a.count) from ClickAggregate a " +
             "where a.shortCode = :shortCode group by a.referrer order by sum(a.count) desc")
     List<Object[]> referrerClicks(@Param("shortCode") String shortCode);
+
+    void deleteByShortCode(String shortCode);
 }

@@ -78,6 +78,10 @@
   .links-table tr:hover td { background: var(--surface-2); }
   .links-table td.truncate { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
   .links-table a { color: var(--accent); text-decoration: none; }
+  .row-actions { white-space: nowrap; text-align: right; }
+  .row-btn { background: transparent; border: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: .75rem; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-left: 6px; }
+  .row-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .row-btn.danger:hover { color: var(--warn); border-color: var(--warn); }
   .stat-total { font-family: var(--mono); font-size: 1.6rem; color: var(--ink); }
   .stat-total small { color: var(--muted); font-size: .8rem; }
   .chart { margin-top: 18px; }
@@ -139,7 +143,7 @@
       <input id="link-search" placeholder="buscar por código o URL..." aria-label="Buscar enlaces" style="margin-bottom: 8px;" />
       <div style="overflow-x:auto;">
         <table class="links-table">
-          <thead><tr><th>enlace</th><th>destino</th><th>clicks</th><th>creado</th></tr></thead>
+          <thead><tr><th>enlace</th><th>destino</th><th>clicks</th><th>creado</th><th><span class="sr-only">acciones</span></th></tr></thead>
           <tbody id="links-body"></tbody>
         </table>
       </div>
@@ -405,9 +409,51 @@
       const created = document.createElement("td");
       created.className = "num";
       created.textContent = (link.createdAt || "").slice(0, 10);
-      tr.append(c, url, clicks, created);
+      const actions = document.createElement("td");
+      actions.className = "row-actions";
+      const editBtn = document.createElement("button");
+      editBtn.className = "row-btn";
+      editBtn.type = "button";
+      editBtn.textContent = "editar";
+      editBtn.addEventListener("click", (e) => { e.stopPropagation(); editLink(link); });
+      const delBtn = document.createElement("button");
+      delBtn.className = "row-btn danger";
+      delBtn.type = "button";
+      delBtn.textContent = "borrar";
+      delBtn.addEventListener("click", (e) => { e.stopPropagation(); removeLink(link); });
+      actions.append(editBtn, delBtn);
+      tr.append(c, url, clicks, created, actions);
       tbody.append(tr);
     }
+  }
+
+  async function updateLink(code, url) {
+    const res = await fetch(`/api/links/${encodeURIComponent(code)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || "error al actualizar");
+  }
+
+  async function deleteLink(code) {
+    const res = await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE" });
+    if (!res.ok) throw new Error((await res.json()).error || "error al borrar");
+  }
+
+  function editLink(link) {
+    const newUrl = window.prompt("Nuevo destino para /" + link.shortCode, link.longUrl);
+    if (newUrl === null || newUrl.trim() === "" || newUrl.trim() === link.longUrl) return;
+    updateLink(link.shortCode, newUrl.trim())
+      .then(refreshLinks)
+      .catch((err) => { linksError.textContent = err.message; show(linksError); });
+  }
+
+  function removeLink(link) {
+    if (!window.confirm(`¿Borrar el enlace /${link.shortCode}? Se pierde su analítica.`)) return;
+    deleteLink(link.shortCode)
+      .then(refreshLinks)
+      .catch((err) => { linksError.textContent = err.message; show(linksError); });
   }
 
   function refreshLinks() {
