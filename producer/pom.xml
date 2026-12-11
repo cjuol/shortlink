@@ -72,17 +72,15 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <!-- Batik: rasterizar SVG a PNG en las pruebas (PNGTranscoder). -->
+      <!-- Batik: rasterizar SVG a PNG (PNGTranscoder) para validación y pruebas. -->
       <groupId>org.apache.xmlgraphics</groupId>
       <artifactId>batik-transcoder</artifactId>
       <version>1.17</version>
-      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.apache.xmlgraphics</groupId>
       <artifactId>batik-codec</artifactId>
       <version>1.17</version>
-      <scope>test</scope>
     </dependency>
   </dependencies>
 

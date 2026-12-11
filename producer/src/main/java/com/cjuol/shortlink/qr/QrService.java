@@ -21,10 +21,10 @@ public class QrService {
         this.renderer = renderer;
     }
 
-    public String svg(String contents, QrStyle style, byte[] logo, String fgColor, String bgColor) {
+    public String svg(String contents, QrStyle style, byte[] logo, String fgColor, String bgColor, QrVariant variant) {
         EncodedQr qr = encoder.encode(contents);
         BufferedImage logoImage = decodeLogo(logo);
-        return renderer.render(qr, style, logoImage, fgColor, bgColor);
+        return renderer.render(qr, style, logoImage, fgColor, bgColor, variant);
     }
 
     private BufferedImage decodeLogo(byte[] logo) {

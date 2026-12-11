@@ -38,8 +38,10 @@ public class QrController {
     public ResponseEntity<String> qr(@PathVariable String shortCode) {
         Link link = linkService.resolve(shortCode);
         String shortUrl = baseUrl + "/" + link.getShortCode();
+        QrVariant variant = "conservative".equals(link.getQrVariant())
+                ? QrVariant.CONSERVATIVE : QrVariant.FULL;
         String svg = qrService.svg(shortUrl, QrStyle.from(link.getStyle()),
-                link.getLogo(), link.getFgColor(), link.getBgColor());
+                link.getLogo(), link.getFgColor(), link.getBgColor(), variant);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, SVG.toString())
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + shortCode + ".svg\"")
@@ -50,7 +52,7 @@ public class QrController {
     public ResponseEntity<String> preview(@Valid @RequestBody QrPreviewRequest request) {
         byte[] logo = logoCodec.decode(request.logo());
         String svg = qrService.svg(request.data(), QrStyle.from(request.style()),
-                logo, request.fgColor(), request.bgColor());
+                logo, request.fgColor(), request.bgColor(), QrVariant.FULL);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, SVG.toString())
                 .body(svg);

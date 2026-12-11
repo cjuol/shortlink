@@ -41,6 +41,8 @@ Tres estilos, con la misma URL corta codificada (ZXing, corrección H):
 
 El QR se sirve como **SVG** (`image/svg+xml`) con margen limpio de 4 módulos. QRs de ejemplo por estilo en `odd/qr-examples/` (regenerables con `mvn test`).
 
+Al crear un enlace se **valida** el QR: se rasteriza el SVG a tamaño real de descarga y se decodifica con ZXing, comprobando que devuelva exactamente la URL corta (una sola vez, no en cada descarga). Si el artístico no se lee, se prueba la variante conservadora (menos peso de la imagen). El response incluye `qrStatus`: `ok`, `conservative` (solo lee la variante conservadora) o `invalid` (no se lee; la UI avisa y ofrece el clásico, sin cambiar el estilo en silencio).
+
 ## Ejecutar localmente
 
 ```sh

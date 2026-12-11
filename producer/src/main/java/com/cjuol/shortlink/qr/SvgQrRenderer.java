@@ -32,6 +32,11 @@ public class SvgQrRenderer {
     private static final int HALFTONE_THRESHOLD = 128;
 
     public String render(EncodedQr qr, QrStyle style, BufferedImage logo, String fgColor, String bgColor) {
+        return render(qr, style, logo, fgColor, bgColor, QrVariant.FULL);
+    }
+
+    public String render(EncodedQr qr, QrStyle style, BufferedImage logo, String fgColor, String bgColor,
+                         QrVariant variant) {
         String fg = color(fgColor, "#000000");
         String bg = color(bgColor, "#ffffff");
         int dimension = qr.dimension();
@@ -79,7 +84,7 @@ public class SvgQrRenderer {
                                 rect(sb, px, py, SCALE, SCALE, fg);
                             }
                         } else {
-                            renderHalftone(sb, px, py, x, y, dark, halftone, fg, bg);
+                            renderHalftone(sb, px, py, x, y, dark, halftone, fg, bg, variant);
                         }
                     }
                 }
@@ -95,15 +100,15 @@ public class SvgQrRenderer {
     }
 
     private void renderHalftone(StringBuilder sb, int px, int py, int mx, int my,
-                                boolean dark, boolean[][] halftone, String fg, String bg) {
+                                boolean dark, boolean[][] halftone, String fg, String bg, QrVariant variant) {
         for (int sy = 0; sy < SCALE; sy++) {
             for (int sx = 0; sx < SCALE; sx++) {
-                boolean subDark;
-                if (sx == 1 && sy == 1) {
-                    subDark = dark;
-                } else {
-                    subDark = halftone[3 * my + sy][3 * mx + sx];
-                }
+                // FULL: solo el centro es el bit lógico. CONSERVATIVE: centro + cruz (5) son lógicos,
+                // solo las 4 esquinas reproducen la imagen (menos peso de la imagen).
+                boolean logical = variant == QrVariant.CONSERVATIVE
+                        ? (sx == 1 || sy == 1)
+                        : (sx == 1 && sy == 1);
+                boolean subDark = logical ? dark : halftone[3 * my + sy][3 * mx + sx];
                 rect(sb, px + sx, py + sy, 1, 1, subDark ? fg : bg);
             }
         }

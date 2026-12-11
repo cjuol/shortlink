@@ -7,6 +7,7 @@ public record LinkResponse(
         String longUrl,
         String shortUrl,
         String qrUrl,
+        String qrStatus,
         Instant createdAt
 ) {
 }
