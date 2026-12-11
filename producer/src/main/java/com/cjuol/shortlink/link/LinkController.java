@@ -36,7 +36,7 @@ public class LinkController {
 
     @PostMapping("/api/links")
     public ResponseEntity<LinkResponse> create(@Valid @RequestBody CreateLinkRequest request) {
-        Link link = linkService.create(request.url(), request.logo(), request.fgColor(), request.bgColor());
+        Link link = linkService.create(request.url(), request.logo(), request.fgColor(), request.bgColor(), request.style());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(link));
     }
 
@@ -85,6 +85,14 @@ public class LinkController {
         return new LinkResponse(link.getShortCode(), link.getLongUrl(),
                 baseUrl + "/" + link.getShortCode(),
                 baseUrl + "/api/links/" + link.getShortCode() + "/qr",
+                qrStatus(link),
                 link.getCreatedAt());
+    }
+
+    private String qrStatus(Link link) {
+        if (!link.isQrValid()) {
+            return "invalid";
+        }
+        return "conservative".equals(link.getQrVariant()) ? "conservative" : "ok";
     }
 }

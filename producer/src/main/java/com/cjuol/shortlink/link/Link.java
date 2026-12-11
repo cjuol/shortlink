@@ -35,19 +35,40 @@ public class Link {
     @Column(length = 7)
     private String bgColor;
 
+    @Column(length = 16)
+    private String style;
+
+    @Column(length = 16)
+    private String qrVariant;
+
+    @Column(columnDefinition = "boolean not null default true")
+    private boolean qrValid = true;
+
     protected Link() {
     }
 
     public Link(String shortCode, String longUrl) {
-        this(shortCode, longUrl, null, null, null);
+        this(shortCode, longUrl, null, null, null, null);
     }
 
     public Link(String shortCode, String longUrl, byte[] logo, String fgColor, String bgColor) {
+        this(shortCode, longUrl, logo, fgColor, bgColor, null);
+    }
+
+    public Link(String shortCode, String longUrl, byte[] logo, String fgColor, String bgColor, String style) {
+        this(shortCode, longUrl, logo, fgColor, bgColor, style, null, true);
+    }
+
+    public Link(String shortCode, String longUrl, byte[] logo, String fgColor, String bgColor, String style,
+                String qrVariant, boolean qrValid) {
         this.shortCode = shortCode;
         this.longUrl = longUrl;
         this.logo = logo;
         this.fgColor = fgColor;
         this.bgColor = bgColor;
+        this.style = style;
+        this.qrVariant = qrVariant;
+        this.qrValid = qrValid;
         this.createdAt = Instant.now();
     }
 
@@ -81,5 +102,17 @@ public class Link {
 
     public String getBgColor() {
         return bgColor;
+    }
+
+    public String getStyle() {
+        return style;
+    }
+
+    public String getQrVariant() {
+        return qrVariant;
+    }
+
+    public boolean isQrValid() {
+        return qrValid;
     }
 }

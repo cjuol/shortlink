@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/links")
 public class QrController {
 
+    private static final MediaType SVG = MediaType.valueOf("image/svg+xml");
+
     private final LinkService linkService;
     private final QrService qrService;
     private final LogoCodec logoCodec;
@@ -33,22 +35,26 @@ public class QrController {
     }
 
     @GetMapping("/{shortCode}/qr")
-    public ResponseEntity<byte[]> qr(@PathVariable String shortCode) {
+    public ResponseEntity<String> qr(@PathVariable String shortCode) {
         Link link = linkService.resolve(shortCode);
         String shortUrl = baseUrl + "/" + link.getShortCode();
-        byte[] png = qrService.png(shortUrl, link.getLogo(), link.getFgColor(), link.getBgColor());
+        QrVariant variant = "conservative".equals(link.getQrVariant())
+                ? QrVariant.CONSERVATIVE : QrVariant.FULL;
+        String svg = qrService.svg(shortUrl, QrStyle.from(link.getStyle()),
+                link.getLogo(), link.getFgColor(), link.getBgColor(), variant);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_TYPE, MediaType.IMAGE_PNG_VALUE)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + shortCode + ".png\"")
-                .body(png);
+                .header(HttpHeaders.CONTENT_TYPE, SVG.toString())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + shortCode + ".svg\"")
+                .body(svg);
     }
 
     @PostMapping("/qr-preview")
-    public ResponseEntity<byte[]> preview(@Valid @RequestBody QrPreviewRequest request) {
+    public ResponseEntity<String> preview(@Valid @RequestBody QrPreviewRequest request) {
         byte[] logo = logoCodec.decode(request.logo());
-        byte[] png = qrService.png(request.data(), logo, request.fgColor(), request.bgColor());
+        String svg = qrService.svg(request.data(), QrStyle.from(request.style()),
+                logo, request.fgColor(), request.bgColor(), QrVariant.FULL);
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_TYPE, MediaType.IMAGE_PNG_VALUE)
-                .body(png);
+                .header(HttpHeaders.CONTENT_TYPE, SVG.toString())
+                .body(svg);
     }
 }

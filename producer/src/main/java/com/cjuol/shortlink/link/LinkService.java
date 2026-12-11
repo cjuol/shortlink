@@ -1,5 +1,9 @@
 package com.cjuol.shortlink.link;
 
+import com.cjuol.shortlink.qr.QrStyle;
+import com.cjuol.shortlink.qr.QrValidationResult;
+import com.cjuol.shortlink.qr.QrValidationService;
+import com.cjuol.shortlink.qr.QrVariant;
 import com.cjuol.shortlink.stats.ClickAggregateRepository;
 import com.cjuol.shortlink.stats.ClickCountryRepository;
 import com.cjuol.shortlink.stats.ClickDeviceRepository;
@@ -8,6 +12,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.List;
@@ -25,28 +33,37 @@ public class LinkService {
     private final ClickDeviceRepository clickDeviceRepository;
     private final ClickHourRepository clickHourRepository;
     private final ClickCountryRepository clickCountryRepository;
-
-    @Value("${app.base-url:http://localhost:8080}")
-    private String baseUrl;
+    private final QrValidationService qrValidation;
+    private final String baseUrl;
 
     public LinkService(LinkRepository linkRepository, LogoCodec logoCodec,
                        ClickAggregateRepository clickAggregateRepository,
                        ClickDeviceRepository clickDeviceRepository,
                        ClickHourRepository clickHourRepository,
-                       ClickCountryRepository clickCountryRepository) {
+                       ClickCountryRepository clickCountryRepository,
+                       QrValidationService qrValidation,
+                       @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
         this.linkRepository = linkRepository;
         this.logoCodec = logoCodec;
         this.clickAggregateRepository = clickAggregateRepository;
         this.clickDeviceRepository = clickDeviceRepository;
         this.clickHourRepository = clickHourRepository;
         this.clickCountryRepository = clickCountryRepository;
+        this.qrValidation = qrValidation;
+        this.baseUrl = baseUrl;
     }
 
     @Transactional
-    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor) {
+    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor, String style) {
         byte[] logo = logoCodec.decode(logoBase64);
         String code = generateUniqueCode();
-        return linkRepository.save(new Link(code, longUrl, logo, fgColor, bgColor));
+        String shortUrl = baseUrl + "/" + code;
+
+        QrValidationResult result = qrValidation.validate(
+                shortUrl, QrStyle.from(style), decodeLogo(logo), fgColor, bgColor);
+
+        String variant = result.variant() == QrVariant.CONSERVATIVE ? "conservative" : null;
+        return linkRepository.save(new Link(code, longUrl, logo, fgColor, bgColor, style, variant, result.valid()));
     }
 
     @Transactional(readOnly = true)
@@ -82,6 +99,17 @@ public class LinkService {
         clickHourRepository.deleteByShortCode(shortCode);
         clickCountryRepository.deleteByShortCode(shortCode);
         linkRepository.delete(link);
+    }
+
+    private BufferedImage decodeLogo(byte[] logo) {
+        if (logo == null || logo.length == 0) {
+            return null;
+        }
+        try {
+            return ImageIO.read(new ByteArrayInputStream(logo));
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private String generateUniqueCode() {

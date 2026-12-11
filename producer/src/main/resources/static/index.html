@@ -61,9 +61,40 @@
   .qr { margin-top: 14px; }
   .qr img { display: block; width: 160px; height: 160px; background: #fff; border-radius: 6px; padding: 6px; }
   .qr-options { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
-  .qr-options .opt { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: .8rem; }
-  .qr-options input[type="file"] { flex: none; width: auto; max-width: 180px; font-size: .78rem; padding: 6px; }
-  .qr-options input[type="color"] { flex: none; width: 40px; height: 32px; padding: 2px; border-radius: 6px; cursor: pointer; }
+  .qr-options .opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: .8rem;
+  }
+  .qr-options input[type="file"] {
+    flex: none;
+    width: auto;
+    max-width: 180px;
+    font-size: .78rem;
+    padding: 6px;
+  }
+  .qr-options input[type="color"] {
+    flex: none;
+    width: 40px;
+    height: 32px;
+    padding: 2px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .qr-options select {
+    flex: none;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: .8rem;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
   .qr-preview { margin-top: 18px; }
   .qr-preview img { display: block; width: 160px; height: 160px; background: #fff; border-radius: 6px; padding: 6px; border: 1px solid var(--line); }
   .error { margin-top: 12px; color: var(--warn); font-family: var(--mono); font-size: .9rem; display: none; }
@@ -108,6 +139,13 @@
         <button type="submit">acortar</button>
       </form>
       <div class="qr-options">
+        <label class="opt">estilo
+          <select id="style" aria-label="Estilo del QR">
+            <option value="classic" selected>clásico</option>
+            <option value="marca">marca</option>
+            <option value="artistico">artístico</option>
+          </select>
+        </label>
         <label class="opt">logo
           <input id="logo" type="file" accept="image/png,image/jpeg" aria-label="Logo del QR (opcional)" />
         </label>
@@ -207,10 +245,16 @@
   function hide(el) { el.classList.remove("show"); }
   function hideErrors() { hide(createError); hide(statsError); hide(linksError); }
 
-  async function createShort(url, logoBase64, fgColor, bgColor) {
-    const body = { url, fgColor, bgColor };
-    if (logoBase64) body.logo = logoBase64;
-    const res = await fetch("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  async function createShort(url, logoBase64, fgColor, bgColor, style) {
+    const body = { url, fgColor, bgColor, style };
+    if (logoBase64) {
+      body.logo = logoBase64;
+    }
+    const res = await fetch("/api/links", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
     if (!res.ok) throw new Error((await res.json()).error || "error al crear");
     return res.json();
   }
@@ -240,6 +284,7 @@
       data: url || "https://ejemplo.com",
       fgColor: document.getElementById("fg-color").value,
       bgColor: document.getElementById("bg-color").value,
+      style: document.getElementById("style").value,
     };
     if (logoBase64Cache) body.logo = logoBase64Cache;
     try {
@@ -260,6 +305,7 @@
   document.getElementById("url").addEventListener("input", debounce(renderPreview, 300));
   document.getElementById("fg-color").addEventListener("input", renderPreview);
   document.getElementById("bg-color").addEventListener("input", renderPreview);
+  document.getElementById("style").addEventListener("change", renderPreview);
   renderPreview();
   async function loadStats(code) {
     const res = await fetch(`/api/links/${encodeURIComponent(code)}/stats`);
@@ -280,14 +326,15 @@
         document.getElementById("url").value.trim(),
         logoBase64Cache,
         document.getElementById("fg-color").value,
-        document.getElementById("bg-color").value
+        document.getElementById("bg-color").value,
+        document.getElementById("style").value
       );
       lastCode = link.shortCode;
       shortUrl.textContent = link.shortUrl;
       document.getElementById("qr-img").src = link.qrUrl;
       const qrDownload = document.getElementById("qr-download");
       qrDownload.href = link.qrUrl;
-      qrDownload.download = link.shortCode + ".png";
+      qrDownload.download = link.shortCode + ".svg";
       show(createResult);
       refreshLinks();
     } catch (err) { createError.textContent = err.message; show(createError); }
