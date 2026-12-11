@@ -11,3 +11,6 @@ __pycache__/
 
 # OS / editor
 .DS_Store
+
+# Deployment-specific config (created on the server, not committed)
+.env
