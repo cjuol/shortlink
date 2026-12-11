@@ -18,7 +18,7 @@ Objetivo: servicio event-driven de acortamiento de URLs con analítica de clicks
 - T2 — S3,S4 — Producer: crear enlace, redirigir + publicar evento click, tests. Ruta: inline. Commit: c7c725a — done.
 - T3 — S2,S3,S5 — Consumer Python (pika): consumir, agregar por día/referrer/UA, persistir, tests. Ruta: inline. Commit: c7c725a — done.
 - T4 — S4,S5 — API de lectura (stats por enlace). Ruta: inline. Commit: c7c725a — done.
-- T5 — S6,S7 — Integración end-to-end, README, deploy a VPS. Ruta: inline. Commit: — (end-to-end verificado local; deploy a VPS pendiente).
+- T5 — S6,S7 — Integración end-to-end, README, deploy a VPS. Ruta: inline. Commit: a29f9e7 — done (deploy en https://shortlink.cjuol.es).
 
 ## Log
 
@@ -28,3 +28,4 @@ Objetivo: servicio event-driven de acortamiento de URLs con analítica de clicks
 - L4 — 2026-12-11 — Decisión (verbatim): "URL shortener + analytics" como dominio.
 - L5 — 2026-12-11 — Entorno: sin Java/Maven local; build del producer en Docker (Maven + Temurin 21). Python 3.14 local. Docker 28 + Compose 2.40.
 - L6 — 2026-12-11 — Gotchas Spring Boot 4.2: starter AMQP renombrado (`spring-boot-starter-rabbitmq`), Jackson 2 añadido explícito + jsr310 para `Instant`. Ver end-to-end OK (302 + agregación por día/referrer). Commit c7c725a.
+- L7 — 2026-12-11 — UI web añadida (commit a29f9e7) + consumer con retry. Deploy en VPS: https://shortlink.cjuol.es (Cloudflare proxied → nginx → 127.0.0.1:8095), cert letsencrypt separado.
