@@ -77,6 +77,14 @@
   .stats.show { display: block; }
   .stat-total { font-family: var(--mono); font-size: 1.6rem; color: var(--ink); }
   .stat-total small { color: var(--muted); font-size: .8rem; }
+  .trend { margin-top: 18px; }
+  .trend-row { display: grid; grid-template-columns: 96px 1fr 44px; gap: 12px; align-items: center; margin-bottom: 8px; }
+  .trend-label { font-family: var(--mono); color: var(--muted); font-size: .78rem; }
+  .trend-bar { height: 12px; border-radius: 3px; background: var(--accent); min-width: 2px; }
+  .trend-count { font-family: var(--mono); color: var(--ink); text-align: right; font-size: .85rem; }
+  .split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
+  .split table { margin-top: 0; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
   table { width: 100%; border-collapse: collapse; margin-top: 14px; font-family: var(--mono); font-size: .9rem; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 500; }
@@ -122,14 +130,21 @@
       </form>
       <div class="stats" id="stats">
         <div class="stat-total"><span id="total">0</span> <small>clicks totales</small></div>
-        <table id="daily-table" hidden>
-          <thead><tr><th>día</th><th>clicks</th></tr></thead>
-          <tbody></tbody>
-        </table>
-        <table id="referrer-table" hidden>
-          <thead><tr><th>referrer</th><th>clicks</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <div class="trend" id="trend-chart" hidden></div>
+        <div class="split">
+          <table id="referrer-table" hidden>
+            <thead><tr><th>referrer</th><th>clicks</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <table id="device-table" hidden>
+            <thead><tr><th>dispositivo</th><th>clicks</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <table id="browser-table" hidden>
+            <thead><tr><th>navegador</th><th>clicks</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
       <div class="error" id="stats-error"></div>
     </div>
@@ -199,17 +214,41 @@
     document.getElementById("stats").classList.remove("show");
     loadStats(code).then((s) => {
       document.getElementById("total").textContent = s.totalClicks;
-      const daily = document.getElementById("daily-table");
-      const referrer = document.getElementById("referrer-table");
-      fillTable(daily, s.byDay, "day", "clicks");
-      fillTable(referrer, s.byReferrer, "referrer", "clicks");
-      daily.hidden = s.byDay.length === 0;
-      referrer.hidden = s.byReferrer.length === 0;
+      renderTrend(s.byDay);
+      fillTable(document.getElementById("referrer-table"), s.byReferrer, "referrer", "clicks");
+      fillTable(document.getElementById("device-table"), s.byDevice, "device", "clicks");
+      fillTable(document.getElementById("browser-table"), s.byBrowser, "browser", "clicks");
+      document.getElementById("referrer-table").hidden = s.byReferrer.length === 0;
+      document.getElementById("device-table").hidden = s.byDevice.length === 0;
+      document.getElementById("browser-table").hidden = s.byBrowser.length === 0;
       document.getElementById("stats").classList.add("show");
     }).catch((err) => {
       statsError.textContent = err.message;
       show(statsError);
     });
+  }
+
+  function renderTrend(byDay) {
+    const el = document.getElementById("trend-chart");
+    el.innerHTML = "";
+    if (!byDay || byDay.length === 0) { el.hidden = true; return; }
+    el.hidden = false;
+    const max = Math.max(...byDay.map((d) => d.clicks));
+    for (const d of byDay) {
+      const row = document.createElement("div");
+      row.className = "trend-row";
+      const label = document.createElement("span");
+      label.className = "trend-label";
+      label.textContent = d.day;
+      const bar = document.createElement("div");
+      bar.className = "trend-bar";
+      bar.style.width = max > 0 ? (d.clicks / max * 100) + "%" : "2px";
+      const count = document.createElement("span");
+      count.className = "trend-count";
+      count.textContent = d.clicks;
+      row.append(label, bar, count);
+      el.append(row);
+    }
   }
 
   function fillTable(table, rows, keyField, valueField) {

@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from aggregate import day_of, normalize_referrer
+from aggregate import day_of, normalize_referrer, parse_user_agent
 
 
 class NormalizeReferrerTest(unittest.TestCase):
@@ -32,6 +32,35 @@ class DayOfTest(unittest.TestCase):
 
     def test_malformed_falls_back_to_today(self):
         self.assertEqual(day_of("not-a-date"), datetime.now(timezone.utc).date())
+
+
+class ParseUserAgentTest(unittest.TestCase):
+    def test_missing_is_other(self):
+        self.assertEqual(parse_user_agent(None), ("other", "unknown"))
+        self.assertEqual(parse_user_agent(""), ("other", "unknown"))
+
+    def test_desktop_chrome(self):
+        ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0 Safari/537.36"
+        self.assertEqual(parse_user_agent(ua), ("desktop", "Chrome"))
+
+    def test_mobile_chrome_android(self):
+        ua = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
+        self.assertEqual(parse_user_agent(ua), ("mobile", "Chrome"))
+
+    def test_iphone_safari(self):
+        ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"
+        self.assertEqual(parse_user_agent(ua), ("mobile", "Safari"))
+
+    def test_tablet_ipad(self):
+        ua = "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Safari/604.1"
+        self.assertEqual(parse_user_agent(ua), ("tablet", "Safari"))
+
+    def test_firefox_desktop(self):
+        ua = "Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0"
+        self.assertEqual(parse_user_agent(ua), ("desktop", "Firefox"))
+
+    def test_bot(self):
+        self.assertEqual(parse_user_agent("Googlebot/2.1 (+http://www.google.com/bot.html)"), ("bot", "unknown"))
 
 
 if __name__ == "__main__":

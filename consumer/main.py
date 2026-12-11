@@ -7,7 +7,7 @@ import time
 import pika
 import psycopg
 
-from aggregate import day_of, normalize_referrer
+from aggregate import day_of, normalize_referrer, parse_user_agent
 
 RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
 RABBITMQ_PORT = int(os.environ.get("RABBITMQ_PORT", "5672"))
@@ -24,6 +24,13 @@ INSERT INTO click_aggregates (short_code, day, referrer, count)
 VALUES (%s, %s, %s, 1)
 ON CONFLICT (short_code, day, referrer)
 DO UPDATE SET count = click_aggregates.count + EXCLUDED.count
+"""
+
+DEVICE_UPSERT_SQL = """
+INSERT INTO click_devices (short_code, day, device, browser, count)
+VALUES (%s, %s, %s, %s, 1)
+ON CONFLICT (short_code, day, device, browser)
+DO UPDATE SET count = click_devices.count + EXCLUDED.count
 """
 
 
@@ -43,8 +50,10 @@ def handle_message(db, body):
     short_code = event["shortCode"]
     day = day_of(event.get("clickedAt"))
     referrer = normalize_referrer(event.get("referrer"))
+    device, browser = parse_user_agent(event.get("userAgent"))
     with db.cursor() as cur:
         cur.execute(UPSERT_SQL, (short_code, day, referrer))
+        cur.execute(DEVICE_UPSERT_SQL, (short_code, day, device, browser))
 
 
 def connect_with_retry(connect_fn, stop, label, delay=3):
