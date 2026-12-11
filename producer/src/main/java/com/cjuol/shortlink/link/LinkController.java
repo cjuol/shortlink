@@ -69,7 +69,6 @@ public class LinkController {
     private LinkResponse toResponse(Link link) {
         return new LinkResponse(link.getShortCode(), link.getLongUrl(),
                 baseUrl + "/" + link.getShortCode(),
-                baseUrl + "/api/links/" + link.getShortCode() + "/qr",
                 link.getCreatedAt());
     }
 }

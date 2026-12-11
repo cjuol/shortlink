@@ -27,8 +27,7 @@ cliente ──GET /{code}──▶ producer (Spring Boot) ──publica ClickEve
 |--------|-----------------------------|------------------------------------------|
 | POST   | `/api/links`                | Crea un enlace corto `{"url": "..."}`    |
 | GET    | `/{code}`                   | Redirige y emite un evento de click      |
-| GET    | `/api/links/{code}/stats`   | Métricas: total, por día y por referrer  |
-| GET    | `/api/links/{code}/qr`      | Código QR (PNG) del enlace corto         |
+| GET    | `/api/links/{code}/stats`   | Métricas: total, por día, hora, referrer, dispositivo, navegador y país |
 
 ## Ejecutar localmente
 
