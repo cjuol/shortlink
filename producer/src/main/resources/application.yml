@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: shortlink-producer
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:shortlink}
+    username: ${DB_USER:shortlink}
+    password: ${DB_PASSWORD:shortlink}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:shortlink}
+    password: ${RABBITMQ_PASSWORD:shortlink}
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}

@@ -1,0 +1,48 @@
+package com.cjuol.shortlink.link;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+
+@Service
+public class LinkService {
+
+    private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final int CODE_LENGTH = 7;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final LinkRepository linkRepository;
+
+    public LinkService(LinkRepository linkRepository) {
+        this.linkRepository = linkRepository;
+    }
+
+    @Transactional
+    public Link create(String longUrl) {
+        String code = generateUniqueCode();
+        return linkRepository.save(new Link(code, longUrl));
+    }
+
+    @Transactional(readOnly = true)
+    public Link resolve(String shortCode) {
+        return linkRepository.findByShortCode(shortCode)
+                .orElseThrow(() -> new ShortLinkNotFoundException(shortCode));
+    }
+
+    private String generateUniqueCode() {
+        String code;
+        do {
+            code = generateCode();
+        } while (linkRepository.existsByShortCode(code));
+        return code;
+    }
+
+    private String generateCode() {
+        StringBuilder sb = new StringBuilder(CODE_LENGTH);
+        for (int i = 0; i < CODE_LENGTH; i++) {
+            sb.append(ALPHABET.charAt(RANDOM.nextInt(ALPHABET.length())));
+        }
+        return sb.toString();
+    }
+}
