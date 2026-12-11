@@ -116,7 +116,7 @@ public class SvgQrRenderer {
                 } else {
                     fill = colorHex(halftone[3 * my + sy][3 * mx + sx]);
                 }
-                rect(sb, px + sx, py + sy, 1, 1, fill);
+                roundedRect(sb, px + sx, py + sy, 1, 1, CORNER_RADIUS, fill);
             }
         }
     }
