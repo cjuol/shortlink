@@ -37,7 +37,7 @@ public class LinkController {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(link));
     }
 
-    @GetMapping("/{shortCode}")
+    @GetMapping("/{shortCode:[A-Za-z0-9]{7}}")
     public ResponseEntity<Void> redirect(@PathVariable String shortCode, HttpServletRequest request) {
         Link link = linkService.resolve(shortCode);
         clickPublisher.publish(new ClickEvent(
