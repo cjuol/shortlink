@@ -1,41 +1,53 @@
 """Geolocation helper for the click consumer.
 
-Resolves an IP to an ISO 3166-1 alpha-2 country code using a MaxMind GeoLite2
-database. Degrades gracefully to "unknown" when the database file is absent or
-the IP cannot be resolved (e.g. private addresses), so the pipeline keeps working
-without the database installed.
+Resolves an IP to an ISO 3166-1 alpha-2 country code using a free HTTP API
+(ipwho.is) — no API key or database file required. Results are cached in memory,
+and private/loopback addresses are skipped, so lookups degrade gracefully to
+"unknown" when the network is unavailable.
 """
 
-import os
+import json
+import urllib.request
 
-import maxminddb
-
-_reader = None
-_loaded = False
+_cache = {}
 
 
-def _get_reader():
-    global _reader, _loaded
-    if not _loaded:
-        _loaded = True
-        path = os.environ.get("GEOIP_DB", "/app/GeoLite2-Country.mmdb")
+def _is_private(ip):
+    """True for loopback and RFC 1918 private addresses (no API call needed)."""
+    if ip in ("127.0.0.1", "::1", "localhost"):
+        return True
+    if ip.startswith(("10.", "192.168.")):
+        return True
+    # 172.16.0.0/12
+    if ip.startswith("172."):
         try:
-            _reader = maxminddb.open_database(path)
-        except Exception:
-            _reader = None
-    return _reader
+            second = int(ip.split(".")[1])
+            return 16 <= second <= 31
+        except (ValueError, IndexError):
+            return False
+    return False
+
+
+def _lookup(ip):
+    url = f"https://ipwho.is/{ip}"
+    req = urllib.request.Request(url, headers={"User-Agent": "shortlink/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=2) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        code = data.get("country_code")
+        return code if code else "unknown"
+    except Exception:
+        return "unknown"
 
 
 def country_of(ip):
     if not ip:
         return "unknown"
-    reader = _get_reader()
-    if reader is None:
+    if ip in _cache:
+        return _cache[ip]
+    if _is_private(ip):
+        _cache[ip] = "unknown"
         return "unknown"
-    try:
-        result = reader.get(ip)
-        if result and "country" in result:
-            return result["country"].get("iso_code") or "unknown"
-    except Exception:
-        pass
-    return "unknown"
+    country = _lookup(ip)
+    _cache[ip] = country
+    return country
