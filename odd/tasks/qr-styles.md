@@ -30,3 +30,4 @@ Objetivo: separar la codificación (ZXing → matriz lógica) del renderizado (S
 - L5 — 2026-12-11 — Gotcha: `ByteMatrix` está en `com.google.zxing.qrcode.encoder` (no `common`) en ZXing 3.5.3. Batik necesita `xlink:href` en `<image>`.
 - L6 — 2026-12-11 — Gotcha crítico: renderizar con viewBox en unidades de módulo (escala no entera → 12.49 px/módulo) hacía que Batik suavizara y la decodificación fallara (FormatException en versiones ≥4). Fix: rejilla de submódulos con SCALE=3 y coordenadas enteras + `shape-rendering="crispEdges"`.
 - L7 — 2026-12-11 — Verificación: `mvn test` verde (3 tests: 9 combos url×estilo + 4 combos logo×estilo, todos decodifican la misma URL). End-to-end: endpoint devuelve `image/svg+xml`. QRs de ejemplo en `odd/qr-examples/`.
+- L8 — 2026-12-11 — Commit: 36a2839 (feature completa, T1..T5).
