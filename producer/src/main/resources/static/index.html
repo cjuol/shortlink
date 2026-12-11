@@ -114,6 +114,16 @@
     border-radius: 6px;
     cursor: pointer;
   }
+  .qr-preview { margin-top: 18px; }
+  .qr-preview img {
+    display: block;
+    width: 160px;
+    height: 160px;
+    background: #fff;
+    border-radius: 6px;
+    padding: 6px;
+    border: 1px solid var(--line);
+  }
   .result { margin-top: 18px; display: none; }
   .result.show { display: block; }
   .result .short-url {
@@ -170,6 +180,10 @@
         <label class="opt">fondo
           <input id="bg-color" type="color" value="#ffffff" aria-label="Color de fondo" />
         </label>
+      </div>
+      <div class="qr-preview" id="qr-preview" hidden>
+        <img id="qr-preview-img" alt="Previsualización del QR" />
+        <span class="hint">previsualización — se actualiza al cambiar url, logo o colores</span>
       </div>
       <div class="result" id="create-result">
         <div class="short-url" id="short-url"></div>
@@ -233,10 +247,10 @@
   function hide(el) { el.classList.remove("show"); }
   function hideError() { hide(createError); hide(statsError); }
 
-  async function createShort(url, logoFile, fgColor, bgColor) {
+  async function createShort(url, logoBase64, fgColor, bgColor) {
     const body = { url, fgColor, bgColor };
-    if (logoFile) {
-      body.logo = await toBase64(logoFile);
+    if (logoBase64) {
+      body.logo = logoBase64;
     }
     const res = await fetch("/api/links", {
       method: "POST",
@@ -256,6 +270,53 @@
     });
   }
 
+  let logoBase64Cache = null;
+  const qrPreview = document.getElementById("qr-preview");
+  const qrPreviewImg = document.getElementById("qr-preview-img");
+  let previewUrl = null;
+
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
+
+  async function renderPreview() {
+    const url = document.getElementById("url").value.trim();
+    const body = {
+      data: url || "https://ejemplo.com",
+      fgColor: document.getElementById("fg-color").value,
+      bgColor: document.getElementById("bg-color").value,
+    };
+    if (logoBase64Cache) body.logo = logoBase64Cache;
+    try {
+      const res = await fetch("/api/links/qr-preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) { hide(qrPreview); return; }
+      const blob = await res.blob();
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      qrPreviewImg.src = previewUrl;
+      show(qrPreview);
+    } catch {
+      /* preview is best-effort */
+    }
+  }
+
+  document.getElementById("logo").addEventListener("change", async (e) => {
+    logoBase64Cache = e.target.files[0] ? await toBase64(e.target.files[0]) : null;
+    renderPreview();
+  });
+  document.getElementById("url").addEventListener("input", debounce(renderPreview, 300));
+  document.getElementById("fg-color").addEventListener("input", renderPreview);
+  document.getElementById("bg-color").addEventListener("input", renderPreview);
+  renderPreview();
+
   async function loadStats(code) {
     const res = await fetch(`/api/links/${encodeURIComponent(code)}/stats`);
     if (!res.ok) throw new Error((await res.json()).error || "enlace no encontrado");
@@ -266,10 +327,9 @@
     e.preventDefault();
     hideError(); hide(createResult);
     try {
-      const logoFile = document.getElementById("logo").files[0] || null;
       const link = await createShort(
         document.getElementById("url").value.trim(),
-        logoFile,
+        logoBase64Cache,
         document.getElementById("fg-color").value,
         document.getElementById("bg-color").value
       );

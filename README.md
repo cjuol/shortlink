@@ -29,6 +29,7 @@ cliente ──GET /{code}──▶ producer (Spring Boot) ──publica ClickEve
 | GET    | `/{code}`                   | Redirige y emite un evento de click      |
 | GET    | `/api/links/{code}/stats`   | Métricas: total, por día y por referrer  |
 | GET    | `/api/links/{code}/qr`      | Código QR (PNG) del enlace corto         |
+| POST   | `/api/links/qr-preview`     | Previsualiza un QR (PNG) sin guardar `{"data": "...", "logo": "<base64>", "fgColor": "#RRGGBB", "bgColor": "#RRGGBB"}` |
 
 ## Ejecutar localmente
 
