@@ -36,9 +36,9 @@ services:
       RABBITMQ_PORT: "5672"
       RABBITMQ_USER: shortlink
       RABBITMQ_PASSWORD: shortlink
-      APP_BASE_URL: http://localhost:8080
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     ports:
-      - "8080:8080"
+      - "${PRODUCER_PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
