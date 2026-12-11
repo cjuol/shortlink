@@ -25,9 +25,11 @@ cliente ──GET /{code}──▶ producer (Spring Boot) ──publica ClickEve
 
 | Método | Ruta                        | Descripción                              |
 |--------|-----------------------------|------------------------------------------|
-| POST   | `/api/links`                | Crea un enlace corto `{"url": "..."}`    |
+| POST   | `/api/links`                | Crea un enlace corto `{"url": "...", "logo": "<base64>", "fgColor": "#RRGGBB", "bgColor": "#RRGGBB"}` (logo y colores opcionales) |
 | GET    | `/{code}`                   | Redirige y emite un evento de click      |
 | GET    | `/api/links/{code}/stats`   | Métricas: total, por día, hora, referrer, dispositivo, navegador y país |
+| GET    | `/api/links/{code}/qr`      | Código QR (PNG) del enlace corto         |
+| POST   | `/api/links/qr-preview`     | Previsualiza un QR (PNG) sin guardar `{"data": "...", "logo": "<base64>", "fgColor": "#RRGGBB", "bgColor": "#RRGGBB"}` |
 
 ## Ejecutar localmente
 
@@ -39,10 +41,10 @@ docker compose up --build
 - RabbitMQ management UI: `http://localhost:15672` (shortlink / shortlink)
 
 ```sh
-# crear un enlace
+# crear un enlace (QR personalizable: logo base64 + colores opcionales)
 curl -X POST http://localhost:8080/api/links \
   -H 'Content-Type: application/json' \
-  -d '{"url": "https://example.com"}'
+  -d '{"url": "https://example.com", "fgColor": "#3bf07e", "bgColor": "#0a0e0c"}'
 
 # resolverlo (redirige y cuenta el click)
 curl -i http://localhost:8080/CODIGO

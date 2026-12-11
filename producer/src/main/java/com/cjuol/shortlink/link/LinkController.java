@@ -34,7 +34,7 @@ public class LinkController {
 
     @PostMapping("/api/links")
     public ResponseEntity<LinkResponse> create(@Valid @RequestBody CreateLinkRequest request) {
-        Link link = linkService.create(request.url());
+        Link link = linkService.create(request.url(), request.logo(), request.fgColor(), request.bgColor());
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(link));
     }
 
@@ -69,6 +69,7 @@ public class LinkController {
     private LinkResponse toResponse(Link link) {
         return new LinkResponse(link.getShortCode(), link.getLongUrl(),
                 baseUrl + "/" + link.getShortCode(),
+                baseUrl + "/api/links/" + link.getShortCode() + "/qr",
                 link.getCreatedAt());
     }
 }

@@ -16,18 +16,21 @@ public class LinkService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final LinkRepository linkRepository;
+    private final LogoCodec logoCodec;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
-    public LinkService(LinkRepository linkRepository) {
+    public LinkService(LinkRepository linkRepository, LogoCodec logoCodec) {
         this.linkRepository = linkRepository;
+        this.logoCodec = logoCodec;
     }
 
     @Transactional
-    public Link create(String longUrl) {
+    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor) {
+        byte[] logo = logoCodec.decode(logoBase64);
         String code = generateUniqueCode();
-        return linkRepository.save(new Link(code, longUrl));
+        return linkRepository.save(new Link(code, longUrl, logo, fgColor, bgColor));
     }
 
     @Transactional(readOnly = true)

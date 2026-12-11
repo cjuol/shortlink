@@ -41,6 +41,31 @@
   .result.show { display: block; }
   .result .short-url { font-family: var(--mono); font-size: 1.15rem; color: var(--accent); word-break: break-all; }
   .result .actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  a.button {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    background: var(--accent);
+    color: #07130c;
+    border: none;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: .95rem;
+    padding: 12px 20px;
+    cursor: pointer;
+  }
+  a.button:hover { background: var(--accent-dim); color: #fff; }
+  a.button.secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  a.button.secondary:hover { background: var(--surface-2); }
+  .qr { margin-top: 14px; }
+  .qr img { display: block; width: 160px; height: 160px; background: #fff; border-radius: 6px; padding: 6px; }
+  .qr-options { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  .qr-options .opt { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-family: var(--mono); font-size: .8rem; }
+  .qr-options input[type="file"] { flex: none; width: auto; max-width: 180px; font-size: .78rem; padding: 6px; }
+  .qr-options input[type="color"] { flex: none; width: 40px; height: 32px; padding: 2px; border-radius: 6px; cursor: pointer; }
+  .qr-preview { margin-top: 18px; }
+  .qr-preview img { display: block; width: 160px; height: 160px; background: #fff; border-radius: 6px; padding: 6px; border: 1px solid var(--line); }
   .error { margin-top: 12px; color: var(--warn); font-family: var(--mono); font-size: .9rem; display: none; }
   .error.show { display: block; }
   .hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
@@ -78,11 +103,30 @@
         <input id="url" type="url" placeholder="https://ejemplo.com/..." required aria-label="URL a acortar" />
         <button type="submit">acortar</button>
       </form>
+      <div class="qr-options">
+        <label class="opt">logo
+          <input id="logo" type="file" accept="image/png,image/jpeg" aria-label="Logo del QR (opcional)" />
+        </label>
+        <label class="opt">color
+          <input id="fg-color" type="color" value="#000000" aria-label="Color del módulo" />
+        </label>
+        <label class="opt">fondo
+          <input id="bg-color" type="color" value="#ffffff" aria-label="Color de fondo" />
+        </label>
+      </div>
+      <div class="qr-preview" id="qr-preview" hidden>
+        <img id="qr-preview-img" alt="Previsualización del QR" />
+        <span class="hint">previsualización — se actualiza al cambiar url, logo o colores</span>
+      </div>
       <div class="result" id="create-result">
         <div class="short-url" id="short-url"></div>
+        <div class="qr">
+          <img id="qr-img" alt="Código QR del enlace" />
+        </div>
         <div class="actions">
           <button type="button" class="secondary" id="copy-btn">copiar</button>
           <button type="button" class="secondary" id="stats-btn">ver analítica</button>
+          <a class="button secondary" id="qr-download" download>descargar QR</a>
         </div>
       </div>
       <div class="error" id="create-error"></div>
@@ -159,11 +203,60 @@
   function hide(el) { el.classList.remove("show"); }
   function hideErrors() { hide(createError); hide(statsError); hide(linksError); }
 
-  async function createShort(url) {
-    const res = await fetch("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+  async function createShort(url, logoBase64, fgColor, bgColor) {
+    const body = { url, fgColor, bgColor };
+    if (logoBase64) body.logo = logoBase64;
+    const res = await fetch("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error((await res.json()).error || "error al crear");
     return res.json();
   }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = () => reject(new Error("no se pudo leer el logo"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let logoBase64Cache = null;
+  const qrPreview = document.getElementById("qr-preview");
+  const qrPreviewImg = document.getElementById("qr-preview-img");
+  let previewUrl = null;
+
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  }
+
+  async function renderPreview() {
+    const url = document.getElementById("url").value.trim();
+    const body = {
+      data: url || "https://ejemplo.com",
+      fgColor: document.getElementById("fg-color").value,
+      bgColor: document.getElementById("bg-color").value,
+    };
+    if (logoBase64Cache) body.logo = logoBase64Cache;
+    try {
+      const res = await fetch("/api/links/qr-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) { hide(qrPreview); return; }
+      const blob = await res.blob();
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      qrPreviewImg.src = previewUrl;
+      show(qrPreview);
+    } catch { /* preview is best-effort */ }
+  }
+
+  document.getElementById("logo").addEventListener("change", async (e) => {
+    logoBase64Cache = e.target.files[0] ? await toBase64(e.target.files[0]) : null;
+    renderPreview();
+  });
+  document.getElementById("url").addEventListener("input", debounce(renderPreview, 300));
+  document.getElementById("fg-color").addEventListener("input", renderPreview);
+  document.getElementById("bg-color").addEventListener("input", renderPreview);
+  renderPreview();
   async function loadStats(code) {
     const res = await fetch(`/api/links/${encodeURIComponent(code)}/stats`);
     if (!res.ok) throw new Error((await res.json()).error || "enlace no encontrado");
@@ -179,9 +272,18 @@
     e.preventDefault();
     hideErrors(); hide(createResult);
     try {
-      const link = await createShort(document.getElementById("url").value.trim());
+      const link = await createShort(
+        document.getElementById("url").value.trim(),
+        logoBase64Cache,
+        document.getElementById("fg-color").value,
+        document.getElementById("bg-color").value
+      );
       lastCode = link.shortCode;
       shortUrl.textContent = link.shortUrl;
+      document.getElementById("qr-img").src = link.qrUrl;
+      const qrDownload = document.getElementById("qr-download");
+      qrDownload.href = link.qrUrl;
+      qrDownload.download = link.shortCode + ".png";
       show(createResult);
       refreshLinks();
     } catch (err) { createError.textContent = err.message; show(createError); }
