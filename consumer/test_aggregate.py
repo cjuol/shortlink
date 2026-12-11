@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timezone
 
-from aggregate import day_of, normalize_referrer, parse_user_agent
+from aggregate import day_of, hour_of, normalize_referrer, parse_user_agent
 
 
 class NormalizeReferrerTest(unittest.TestCase):
@@ -61,6 +61,23 @@ class ParseUserAgentTest(unittest.TestCase):
 
     def test_bot(self):
         self.assertEqual(parse_user_agent("Googlebot/2.1 (+http://www.google.com/bot.html)"), ("bot", "unknown"))
+
+
+class HourOfTest(unittest.TestCase):
+    def test_utc_hour(self):
+        self.assertEqual(hour_of("2026-12-11T08:54:46Z"), 8)
+        self.assertEqual(hour_of("2026-12-11T00:00:00Z"), 0)
+        self.assertEqual(hour_of("2026-12-11T23:59:59Z"), 23)
+
+    def test_offset_normalized_to_utc(self):
+        # 2026-12-10T23:30:00-05:00 == 2026-12-11T04:30:00Z -> hour 4
+        self.assertEqual(hour_of("2026-12-10T23:30:00-05:00"), 4)
+
+    def test_missing_falls_back_to_now(self):
+        self.assertEqual(hour_of(None), datetime.now(timezone.utc).hour)
+
+    def test_malformed_falls_back_to_now(self):
+        self.assertEqual(hour_of("nope"), datetime.now(timezone.utc).hour)
 
 
 if __name__ == "__main__":

@@ -6,12 +6,17 @@ public record ClickStats(
         String shortCode,
         long totalClicks,
         List<DailyCount> byDay,
+        List<HourCount> byHour,
         List<ReferrerCount> byReferrer,
         List<DeviceCount> byDevice,
-        List<BrowserCount> byBrowser
+        List<BrowserCount> byBrowser,
+        List<CountryCount> byCountry
 ) {
 
     public record DailyCount(String day, long clicks) {
+    }
+
+    public record HourCount(int hour, long clicks) {
     }
 
     public record ReferrerCount(String referrer, long clicks) {
@@ -21,5 +26,8 @@ public record ClickStats(
     }
 
     public record BrowserCount(String browser, long clicks) {
+    }
+
+    public record CountryCount(String country, long clicks) {
     }
 }

@@ -9,6 +9,7 @@ public record ClickEvent(
         String shortCode,
         Instant clickedAt,
         String referrer,
-        String userAgent
+        String userAgent,
+        String ip
 ) {
 }

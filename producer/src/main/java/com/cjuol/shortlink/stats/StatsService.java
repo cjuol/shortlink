@@ -13,13 +13,19 @@ public class StatsService {
     private final LinkService linkService;
     private final ClickAggregateRepository clickAggregateRepository;
     private final ClickDeviceRepository clickDeviceRepository;
+    private final ClickHourRepository clickHourRepository;
+    private final ClickCountryRepository clickCountryRepository;
 
     public StatsService(LinkService linkService,
                         ClickAggregateRepository clickAggregateRepository,
-                        ClickDeviceRepository clickDeviceRepository) {
+                        ClickDeviceRepository clickDeviceRepository,
+                        ClickHourRepository clickHourRepository,
+                        ClickCountryRepository clickCountryRepository) {
         this.linkService = linkService;
         this.clickAggregateRepository = clickAggregateRepository;
         this.clickDeviceRepository = clickDeviceRepository;
+        this.clickHourRepository = clickHourRepository;
+        this.clickCountryRepository = clickCountryRepository;
     }
 
     @Transactional(readOnly = true)
@@ -30,6 +36,9 @@ public class StatsService {
         List<ClickStats.DailyCount> byDay = clickAggregateRepository.dailyClicks(shortCode).stream()
                 .map(row -> new ClickStats.DailyCount(((LocalDate) row[0]).toString(), (long) row[1]))
                 .toList();
+        List<ClickStats.HourCount> byHour = clickHourRepository.hourlyClicks(shortCode).stream()
+                .map(row -> new ClickStats.HourCount((int) row[0], (long) row[1]))
+                .toList();
         List<ClickStats.ReferrerCount> byReferrer = clickAggregateRepository.referrerClicks(shortCode).stream()
                 .map(row -> new ClickStats.ReferrerCount((String) row[0], (long) row[1]))
                 .toList();
@@ -39,7 +48,10 @@ public class StatsService {
         List<ClickStats.BrowserCount> byBrowser = clickDeviceRepository.browserClicks(shortCode).stream()
                 .map(row -> new ClickStats.BrowserCount((String) row[0], (long) row[1]))
                 .toList();
+        List<ClickStats.CountryCount> byCountry = clickCountryRepository.countryClicks(shortCode).stream()
+                .map(row -> new ClickStats.CountryCount((String) row[0], (long) row[1]))
+                .toList();
 
-        return new ClickStats(shortCode, total, byDay, byReferrer, byDevice, byBrowser);
+        return new ClickStats(shortCode, total, byDay, byHour, byReferrer, byDevice, byBrowser, byCountry);
     }
 }

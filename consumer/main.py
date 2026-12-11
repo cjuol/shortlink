@@ -7,7 +7,8 @@ import time
 import pika
 import psycopg
 
-from aggregate import day_of, normalize_referrer, parse_user_agent
+from aggregate import day_of, hour_of, normalize_referrer, parse_user_agent
+from geo import country_of
 
 RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
 RABBITMQ_PORT = int(os.environ.get("RABBITMQ_PORT", "5672"))
@@ -33,6 +34,20 @@ ON CONFLICT (short_code, day, device, browser)
 DO UPDATE SET count = click_devices.count + EXCLUDED.count
 """
 
+HOUR_UPSERT_SQL = """
+INSERT INTO click_hours (short_code, hour, count)
+VALUES (%s, %s, 1)
+ON CONFLICT (short_code, hour)
+DO UPDATE SET count = click_hours.count + EXCLUDED.count
+"""
+
+COUNTRY_UPSERT_SQL = """
+INSERT INTO click_countries (short_code, country, count)
+VALUES (%s, %s, 1)
+ON CONFLICT (short_code, country)
+DO UPDATE SET count = click_countries.count + EXCLUDED.count
+"""
+
 
 class StopFlag:
     def __init__(self):
@@ -51,9 +66,13 @@ def handle_message(db, body):
     day = day_of(event.get("clickedAt"))
     referrer = normalize_referrer(event.get("referrer"))
     device, browser = parse_user_agent(event.get("userAgent"))
+    hour = hour_of(event.get("clickedAt"))
+    country = country_of(event.get("ip"))
     with db.cursor() as cur:
         cur.execute(UPSERT_SQL, (short_code, day, referrer))
         cur.execute(DEVICE_UPSERT_SQL, (short_code, day, device, browser))
+        cur.execute(HOUR_UPSERT_SQL, (short_code, hour))
+        cur.execute(COUNTRY_UPSERT_SQL, (short_code, country))
 
 
 def connect_with_retry(connect_fn, stop, label, delay=3):

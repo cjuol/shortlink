@@ -71,3 +71,14 @@ def parse_user_agent(user_agent):
         browser = "unknown"
 
     return (device, browser)
+
+
+def hour_of(clicked_at):
+    """UTC hour of day (0-23) of an ISO-8601 instant; fall back to now on errors."""
+    if not clicked_at:
+        return datetime.now(timezone.utc).hour
+    try:
+        dt = datetime.fromisoformat(clicked_at.replace("Z", "+00:00"))
+        return dt.astimezone(timezone.utc).hour
+    except ValueError:
+        return datetime.now(timezone.utc).hour

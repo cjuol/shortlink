@@ -21,15 +21,8 @@
     --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-  .shell { width: min(760px, calc(100% - 40px)); margin-inline: auto; padding-block: 56px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .shell { width: min(860px, calc(100% - 40px)); margin-inline: auto; padding-block: 48px; }
   header h1 { margin: 0; font-family: var(--mono); font-size: 2rem; letter-spacing: -.02em; }
   header h1 .prompt { color: var(--accent); }
   header p { color: var(--muted); margin: 8px 0 0; }
@@ -38,87 +31,36 @@
   h2::before { content: "$ "; opacity: .6; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
   form { display: flex; gap: 10px; flex-wrap: wrap; }
-  input {
-    flex: 1 1 260px;
-    min-width: 0;
-    background: var(--surface-2);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    color: var(--ink);
-    font-family: var(--mono);
-    font-size: .95rem;
-    padding: 12px 14px;
-  }
+  input { flex: 1 1 260px; min-width: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-family: var(--mono); font-size: .95rem; padding: 12px 14px; }
   input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-  button {
-    background: var(--accent);
-    color: #07130c;
-    border: none;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-weight: 600;
-    font-size: .95rem;
-    padding: 12px 20px;
-    cursor: pointer;
-  }
+  button { background: var(--accent); color: #07130c; border: none; border-radius: 6px; font-family: var(--mono); font-weight: 600; font-size: .95rem; padding: 12px 20px; cursor: pointer; }
   button:hover { background: var(--accent-dim); color: #fff; }
   button.secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); }
   button.secondary:hover { background: var(--surface-2); }
-  a.button {
-    display: inline-flex;
-    align-items: center;
-    text-decoration: none;
-    background: var(--accent);
-    color: #07130c;
-    border: none;
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-weight: 600;
-    font-size: .95rem;
-    padding: 12px 20px;
-    cursor: pointer;
-  }
-  a.button:hover { background: var(--accent-dim); color: #fff; }
-  a.button.secondary { background: transparent; border: 1px solid var(--line); color: var(--ink); }
-  a.button.secondary:hover { background: var(--surface-2); }
-  .qr { margin-top: 14px; }
-  .qr img {
-    display: block;
-    width: 160px;
-    height: 160px;
-    background: #fff;
-    border-radius: 6px;
-    padding: 6px;
-  }
   .result { margin-top: 18px; display: none; }
   .result.show { display: block; }
-  .result .short-url {
-    font-family: var(--mono);
-    font-size: 1.15rem;
-    color: var(--accent);
-    word-break: break-all;
-  }
+  .result .short-url { font-family: var(--mono); font-size: 1.15rem; color: var(--accent); word-break: break-all; }
   .result .actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
-  .stats { margin-top: 18px; display: none; }
-  .stats.show { display: block; }
-  .stat-total { font-family: var(--mono); font-size: 1.6rem; color: var(--ink); }
-  .stat-total small { color: var(--muted); font-size: .8rem; }
-  .trend { margin-top: 18px; }
-  .trend-row { display: grid; grid-template-columns: 96px 1fr 44px; gap: 12px; align-items: center; margin-bottom: 8px; }
-  .trend-label { font-family: var(--mono); color: var(--muted); font-size: .78rem; }
-  .trend-bar { height: 12px; border-radius: 3px; background: var(--accent); min-width: 2px; }
-  .trend-count { font-family: var(--mono); color: var(--ink); text-align: right; font-size: .85rem; }
-  .split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
-  .split table { margin-top: 0; }
-  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+  .error { margin-top: 12px; color: var(--warn); font-family: var(--mono); font-size: .9rem; display: none; }
+  .error.show { display: block; }
+  .hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
   table { width: 100%; border-collapse: collapse; margin-top: 14px; font-family: var(--mono); font-size: .9rem; }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   th { color: var(--muted); font-weight: 500; }
   td { color: var(--ink); }
   td.num { text-align: right; color: var(--accent); }
-  .error { margin-top: 12px; color: var(--warn); font-family: var(--mono); font-size: .9rem; display: none; }
-  .error.show { display: block; }
-  .hint { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+  .links-table tr { cursor: pointer; }
+  .links-table tr:hover td { background: var(--surface-2); }
+  .links-table td.truncate { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .links-table a { color: var(--accent); text-decoration: none; }
+  .stat-total { font-family: var(--mono); font-size: 1.6rem; color: var(--ink); }
+  .stat-total small { color: var(--muted); font-size: .8rem; }
+  .chart { margin-top: 18px; }
+  .chart svg { width: 100%; height: auto; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 18px; }
+  .split table { margin-top: 0; }
+  .split h3 { font-family: var(--mono); font-size: .9rem; color: var(--muted); margin: 18px 0 4px; font-weight: 500; }
+  @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
   footer { margin-top: 64px; color: var(--muted); font-family: var(--mono); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 20px; }
 </style>
 </head>
@@ -138,16 +80,27 @@
       </form>
       <div class="result" id="create-result">
         <div class="short-url" id="short-url"></div>
-        <div class="qr">
-          <img id="qr-img" alt="Código QR del enlace" />
-        </div>
         <div class="actions">
           <button type="button" class="secondary" id="copy-btn">copiar</button>
           <button type="button" class="secondary" id="stats-btn">ver analítica</button>
-          <a class="button secondary" id="qr-download" download>descargar QR</a>
         </div>
       </div>
       <div class="error" id="create-error"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>mis enlaces</h2>
+    <div class="card">
+      <input id="link-search" placeholder="buscar por código o URL..." aria-label="Buscar enlaces" style="margin-bottom: 8px;" />
+      <div style="overflow-x:auto;">
+        <table class="links-table">
+          <thead><tr><th>enlace</th><th>destino</th><th>clicks</th><th>creado</th></tr></thead>
+          <tbody id="links-body"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="links-empty" hidden>No hay enlaces todavía.</p>
+      <div class="error" id="links-error"></div>
     </div>
   </section>
 
@@ -158,31 +111,37 @@
         <input id="code" placeholder="código o URL (p. ej. aBcD123)" aria-label="Código o URL del enlace" />
         <button type="submit">consultar</button>
       </form>
-      <div class="stats" id="stats">
+      <div class="stats" id="stats" style="display:none;">
         <div class="stat-total"><span id="total">0</span> <small>clicks totales</small></div>
-        <div class="trend" id="trend-chart" hidden></div>
+        <div class="chart" id="trend-chart" hidden></div>
         <div class="split">
-          <table id="referrer-table" hidden>
-            <thead><tr><th>referrer</th><th>clicks</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <table id="device-table" hidden>
-            <thead><tr><th>dispositivo</th><th>clicks</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <table id="browser-table" hidden>
-            <thead><tr><th>navegador</th><th>clicks</th></tr></thead>
-            <tbody></tbody>
-          </table>
+          <div>
+            <h3>por hora (UTC)</h3>
+            <div class="chart" id="hour-chart" hidden></div>
+          </div>
+          <div>
+            <h3>referrer</h3>
+            <table id="referrer-table" hidden><thead><tr><th>origen</th><th>clicks</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div>
+            <h3>dispositivo</h3>
+            <table id="device-table" hidden><thead><tr><th>dispositivo</th><th>clicks</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div>
+            <h3>navegador</h3>
+            <table id="browser-table" hidden><thead><tr><th>navegador</th><th>clicks</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div>
+            <h3>país</h3>
+            <table id="country-table" hidden><thead><tr><th>país</th><th>clicks</th></tr></thead><tbody></tbody></table>
+          </div>
         </div>
       </div>
       <div class="error" id="stats-error"></div>
     </div>
   </section>
 
-  <footer>
-    shortlink — Spring Boot + RabbitMQ + Python + PostgreSQL
-  </footer>
+  <footer>shortlink — Spring Boot + RabbitMQ + Python + PostgreSQL</footer>
 </div>
 
 <script>
@@ -192,116 +151,50 @@
   const shortUrl = document.getElementById("short-url");
   const createError = document.getElementById("create-error");
   const statsError = document.getElementById("stats-error");
+  const linksError = document.getElementById("links-error");
   let lastCode = null;
+  let allLinks = [];
 
   function show(el) { el.classList.add("show"); }
   function hide(el) { el.classList.remove("show"); }
-  function hideError() { hide(createError); hide(statsError); }
+  function hideErrors() { hide(createError); hide(statsError); hide(linksError); }
 
   async function createShort(url) {
-    const res = await fetch("/api/links", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url }),
-    });
+    const res = await fetch("/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
     if (!res.ok) throw new Error((await res.json()).error || "error al crear");
     return res.json();
   }
-
   async function loadStats(code) {
     const res = await fetch(`/api/links/${encodeURIComponent(code)}/stats`);
     if (!res.ok) throw new Error((await res.json()).error || "enlace no encontrado");
     return res.json();
   }
+  async function loadLinks() {
+    const res = await fetch("/api/links");
+    if (!res.ok) throw new Error("no se pudieron cargar los enlaces");
+    return res.json();
+  }
 
   createForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    hideError(); hide(createResult);
+    hideErrors(); hide(createResult);
     try {
       const link = await createShort(document.getElementById("url").value.trim());
       lastCode = link.shortCode;
       shortUrl.textContent = link.shortUrl;
-      document.getElementById("qr-img").src = link.qrUrl;
-      const qrDownload = document.getElementById("qr-download");
-      qrDownload.href = link.qrUrl;
-      qrDownload.download = link.shortCode + ".png";
       show(createResult);
-    } catch (err) {
-      createError.textContent = err.message;
-      show(createError);
-    }
+      refreshLinks();
+    } catch (err) { createError.textContent = err.message; show(createError); }
   });
 
   document.getElementById("copy-btn").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(shortUrl.textContent); }
-    catch { /* clipboard unavailable */ }
+    try { await navigator.clipboard.writeText(shortUrl.textContent); } catch { /* clipboard unavailable */ }
   });
-
   document.getElementById("stats-btn").addEventListener("click", () => {
     if (!lastCode) return;
     document.getElementById("code").value = lastCode;
     renderStats(lastCode);
   });
-
-  function renderStats(code) {
-    hideError();
-    document.getElementById("stats").classList.remove("show");
-    loadStats(code).then((s) => {
-      document.getElementById("total").textContent = s.totalClicks;
-      renderTrend(s.byDay);
-      fillTable(document.getElementById("referrer-table"), s.byReferrer, "referrer", "clicks");
-      fillTable(document.getElementById("device-table"), s.byDevice, "device", "clicks");
-      fillTable(document.getElementById("browser-table"), s.byBrowser, "browser", "clicks");
-      document.getElementById("referrer-table").hidden = s.byReferrer.length === 0;
-      document.getElementById("device-table").hidden = s.byDevice.length === 0;
-      document.getElementById("browser-table").hidden = s.byBrowser.length === 0;
-      document.getElementById("stats").classList.add("show");
-    }).catch((err) => {
-      const msg = err.message || "";
-      statsError.textContent = msg.includes("No link found")
-        ? "Enlace no encontrado. Pega el código corto o la URL completa del enlace."
-        : msg;
-      show(statsError);
-    });
-  }
-
-  function renderTrend(byDay) {
-    const el = document.getElementById("trend-chart");
-    el.innerHTML = "";
-    if (!byDay || byDay.length === 0) { el.hidden = true; return; }
-    el.hidden = false;
-    const max = Math.max(...byDay.map((d) => d.clicks));
-    for (const d of byDay) {
-      const row = document.createElement("div");
-      row.className = "trend-row";
-      const label = document.createElement("span");
-      label.className = "trend-label";
-      label.textContent = d.day;
-      const bar = document.createElement("div");
-      bar.className = "trend-bar";
-      bar.style.width = max > 0 ? (d.clicks / max * 100) + "%" : "2px";
-      const count = document.createElement("span");
-      count.className = "trend-count";
-      count.textContent = d.clicks;
-      row.append(label, bar, count);
-      el.append(row);
-    }
-  }
-
-  function fillTable(table, rows, keyField, valueField) {
-    const tbody = table.querySelector("tbody");
-    tbody.innerHTML = "";
-    for (const row of rows) {
-      const tr = document.createElement("tr");
-      const k = document.createElement("td");
-      k.textContent = row[keyField];
-      const v = document.createElement("td");
-      v.className = "num";
-      v.textContent = row[valueField];
-      tr.append(k, v);
-      tbody.append(tr);
-    }
-  }
 
   function extractCode(input) {
     let value = input.trim().replace(/\/+$/, "");
@@ -315,6 +208,125 @@
     if (!code) return;
     renderStats(code);
   });
+
+  function renderStats(code) {
+    hideErrors();
+    document.getElementById("stats").style.display = "none";
+    loadStats(code).then((s) => {
+      document.getElementById("total").textContent = s.totalClicks;
+      renderLineChart("trend-chart", s.byDay, "day", "clicks");
+      renderBarChart("hour-chart", s.byHour, "hour", "clicks");
+      fillTable("referrer-table", s.byReferrer, "referrer", "clicks");
+      fillTable("device-table", s.byDevice, "device", "clicks");
+      fillTable("browser-table", s.byBrowser, "browser", "clicks");
+      fillTable("country-table", s.byCountry, "country", "clicks");
+      document.getElementById("stats").style.display = "block";
+    }).catch((err) => {
+      const msg = err.message || "";
+      statsError.textContent = msg.includes("No link found")
+        ? "Enlace no encontrado. Pega el código corto o la URL completa del enlace."
+        : msg;
+      show(statsError);
+    });
+  }
+
+  function fillTable(id, rows, keyField, valueField) {
+    const table = document.getElementById(id);
+    if (!rows || rows.length === 0) { table.hidden = true; return; }
+    table.hidden = false;
+    const tbody = table.querySelector("tbody");
+    tbody.innerHTML = "";
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      const k = document.createElement("td"); k.textContent = row[keyField];
+      const v = document.createElement("td"); v.className = "num"; v.textContent = row[valueField];
+      tr.append(k, v); tbody.append(tr);
+    }
+  }
+
+  function renderLineChart(id, data, keyField, valueField) {
+    const el = document.getElementById(id);
+    if (!data || data.length === 0) { el.hidden = true; return; }
+    el.hidden = false;
+    const W = 800, H = 220, pad = { l: 44, r: 12, t: 16, b: 40 };
+    const max = Math.max(...data.map((d) => d[valueField]), 1);
+    const n = data.length;
+    const x = (i) => pad.l + (i * (W - pad.l - pad.r)) / Math.max(n - 1, 1);
+    const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
+    const pts = data.map((d, i) => `${x(i)},${y(d[valueField])}`);
+    const line = pts.join(" ");
+    const area = `${pad.l},${H - pad.b} ${line} ${x(n - 1)},${H - pad.b}`;
+    const labels = data.map((d, i) => `<text x="${x(i)}" y="${H - 18}" text-anchor="middle" fill="var(--muted)" font-size="11" font-family="var(--mono)">${d[keyField].slice(5)}</text>`).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfico de clicks por día">
+      <polygon points="${area}" fill="var(--accent)" opacity="0.15"></polygon>
+      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2"></polyline>
+      ${data.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[valueField])}" r="3" fill="var(--accent)"></circle>`).join("")}
+      ${labels}
+    </svg>`;
+  }
+
+  function renderBarChart(id, data, keyField, valueField) {
+    const el = document.getElementById(id);
+    if (!data || data.length === 0) { el.hidden = true; return; }
+    el.hidden = false;
+    const W = 300, H = 160, pad = { l: 10, r: 30, t: 10, b: 10 };
+    const max = Math.max(...data.map((d) => d[valueField]), 1);
+    const bw = (W - pad.l - pad.r) / data.length;
+    const bars = data.map((d, i) => {
+      const h = (d[valueField] / max) * (H - pad.t - pad.b);
+      return `<rect x="${pad.l + i * bw + 2}" y="${H - pad.b - h}" width="${Math.max(bw - 4, 2)}" height="${Math.max(h, 1)}" fill="var(--accent)"></rect>
+              <text x="${pad.l + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--mono)">${d[keyField]}</text>`;
+    }).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Clicks por hora">${bars}</svg>`;
+  }
+
+  // --- mis enlaces ---
+  function renderLinks(links) {
+    const tbody = document.getElementById("links-body");
+    tbody.innerHTML = "";
+    document.getElementById("links-empty").hidden = links.length > 0;
+    for (const link of links) {
+      const tr = document.createElement("tr");
+      const c = document.createElement("td");
+      const a = document.createElement("a");
+      a.textContent = "/" + link.shortCode;
+      a.href = link.shortUrl;
+      a.addEventListener("click", (e) => { e.preventDefault(); openStats(link.shortCode); });
+      c.append(a);
+      const url = document.createElement("td");
+      url.className = "truncate";
+      url.textContent = link.longUrl;
+      url.title = link.longUrl;
+      const clicks = document.createElement("td");
+      clicks.className = "num";
+      clicks.textContent = link.totalClicks;
+      const created = document.createElement("td");
+      created.className = "num";
+      created.textContent = (link.createdAt || "").slice(0, 10);
+      tr.append(c, url, clicks, created);
+      tbody.append(tr);
+    }
+  }
+
+  function refreshLinks() {
+    loadLinks().then((links) => { allLinks = links; renderLinks(links); })
+      .catch((err) => { linksError.textContent = err.message; show(linksError); });
+  }
+
+  document.getElementById("link-search").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) { renderLinks(allLinks); return; }
+    renderLinks(allLinks.filter((l) =>
+      l.shortCode.toLowerCase().includes(q) || l.longUrl.toLowerCase().includes(q)));
+  });
+
+  function openStats(code) {
+    document.getElementById("code").value = code;
+    renderStats(code);
+    document.getElementById("stats").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  refreshLinks();
 </script>
 </body>
 </html>

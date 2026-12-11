@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.List;
 
 @RestController
 public class LinkController {
@@ -37,6 +38,11 @@ public class LinkController {
         return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(link));
     }
 
+    @GetMapping("/api/links")
+    public List<LinkSummary> list() {
+        return linkService.listLinks();
+    }
+
     @GetMapping("/{shortCode:[A-Za-z0-9]{7}}")
     public ResponseEntity<Void> redirect(@PathVariable String shortCode, HttpServletRequest request) {
         Link link = linkService.resolve(shortCode);
@@ -44,11 +50,20 @@ public class LinkController {
                 link.getShortCode(),
                 Instant.now(),
                 request.getHeader(HttpHeaders.REFERER),
-                request.getHeader(HttpHeaders.USER_AGENT)
+                request.getHeader(HttpHeaders.USER_AGENT),
+                clientIp(request)
         ));
         return ResponseEntity.status(HttpStatus.FOUND)
                 .location(URI.create(link.getLongUrl()))
                 .build();
+    }
+
+    private String clientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 
     private LinkResponse toResponse(Link link) {
