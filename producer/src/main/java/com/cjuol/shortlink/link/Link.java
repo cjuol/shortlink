@@ -1,10 +1,14 @@
 package com.cjuol.shortlink.link;
 
+import com.cjuol.shortlink.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
@@ -43,6 +47,10 @@ public class Link {
 
     @Column(columnDefinition = "boolean not null default true")
     private boolean qrValid = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private User owner;
 
     protected Link() {
     }
@@ -114,5 +122,13 @@ public class Link {
 
     public boolean isQrValid() {
         return qrValid;
+    }
+
+    public User getOwner() {
+        return owner;
+    }
+
+    public void setOwner(User owner) {
+        this.owner = owner;
     }
 }

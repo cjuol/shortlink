@@ -132,6 +132,27 @@
   </header>
 
   <section>
+    <h2>cuenta</h2>
+    <div class="card">
+      <div id="auth-logged-out">
+        <form id="auth-form">
+          <input id="auth-email" type="email" placeholder="email" required aria-label="Email" />
+          <input id="auth-password" type="password" placeholder="contraseña" required aria-label="Contraseña" />
+          <input id="auth-invite" placeholder="código de invitación (solo registro)" aria-label="Código de invitación" hidden />
+          <button type="submit" id="auth-submit">acceder</button>
+        </form>
+        <button type="button" class="secondary" id="auth-toggle">registrarse</button>
+      </div>
+      <div id="auth-logged-in" hidden>
+        <p>conectado como <strong id="auth-email-display"></strong></p>
+        <button type="button" class="secondary" id="invite-btn" hidden>generar invitación</button>
+        <button type="button" class="secondary" id="logout-btn">cerrar sesión</button>
+      </div>
+      <div class="error" id="auth-error"></div>
+    </div>
+  </section>
+
+  <section>
     <h2>acortar url</h2>
     <div class="card">
       <form id="create-form">
@@ -238,6 +259,84 @@
   const createError = document.getElementById("create-error");
   const statsError = document.getElementById("stats-error");
   const linksError = document.getElementById("links-error");
+
+  // --- auth ---
+  let token = localStorage.getItem("token") || null;
+  let currentUser = null; // { email, role }
+  let authMode = "login";
+
+  function authHeaders() {
+    return token ? { "Authorization": "Bearer " + token } : {};
+  }
+  function authError(msg) {
+    const el = document.getElementById("auth-error");
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+  function clearAuthError() {
+    document.getElementById("auth-error").classList.remove("show");
+  }
+  function refreshAuthState() {
+    document.getElementById("auth-logged-out").hidden = !!token;
+    document.getElementById("auth-logged-in").hidden = !token;
+    if (token) {
+      document.getElementById("auth-email-display").textContent = currentUser ? currentUser.email : "";
+      document.getElementById("invite-btn").hidden = !(currentUser && currentUser.role === "ADMIN");
+    }
+  }
+  function setAuth(data) {
+    token = data.token;
+    currentUser = { email: data.email, role: data.role };
+    localStorage.setItem("token", token);
+    refreshAuthState();
+    refreshLinks();
+  }
+  function logout() {
+    token = null;
+    currentUser = null;
+    localStorage.removeItem("token");
+    refreshAuthState();
+    renderLinks([]);
+  }
+
+  document.getElementById("auth-toggle").addEventListener("click", () => {
+    authMode = authMode === "login" ? "register" : "login";
+    document.getElementById("auth-invite").hidden = authMode === "login";
+    document.getElementById("auth-submit").textContent = authMode === "login" ? "acceder" : "registrarse";
+    document.getElementById("auth-toggle").textContent = authMode === "login" ? "registrarse" : "acceder";
+  });
+
+  document.getElementById("auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearAuthError();
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const invite = document.getElementById("auth-invite").value.trim();
+    const endpoint = authMode === "login" ? "/api/auth/login" : "/api/auth/register";
+    const body = authMode === "login" ? { email, password } : { email, password, inviteCode: invite };
+    try {
+      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "error de autenticación");
+      setAuth(data);
+    } catch (err) { authError(err.message); }
+  });
+
+  document.getElementById("logout-btn").addEventListener("click", logout);
+
+  document.getElementById("invite-btn").addEventListener("click", async () => {
+    clearAuthError();
+    try {
+      const res = await fetch("/api/invites", { method: "POST", headers: authHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "error al generar invitación");
+      window.prompt("Código de invitación (cópialo):", data.code);
+      try { await navigator.clipboard.writeText(data.code); } catch { /* ignore */ }
+    } catch (err) { authError(err.message); }
+  });
+
+  refreshAuthState();
+
   let lastCode = null;
   let allLinks = [];
 
@@ -252,7 +351,7 @@
     }
     const res = await fetch("/api/links", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...authHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error((await res.json()).error || "error al crear");
@@ -288,7 +387,7 @@
     };
     if (logoBase64Cache) body.logo = logoBase64Cache;
     try {
-      const res = await fetch("/api/links/qr-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch("/api/links/qr-preview", { method: "POST", headers: { ...authHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!res.ok) { hide(qrPreview); return; }
       const blob = await res.blob();
       if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -308,12 +407,12 @@
   document.getElementById("style").addEventListener("change", renderPreview);
   renderPreview();
   async function loadStats(code) {
-    const res = await fetch(`/api/links/${encodeURIComponent(code)}/stats`);
+    const res = await fetch(`/api/links/${encodeURIComponent(code)}/stats`, { headers: authHeaders() });
     if (!res.ok) throw new Error((await res.json()).error || "enlace no encontrado");
     return res.json();
   }
   async function loadLinks() {
-    const res = await fetch("/api/links");
+    const res = await fetch("/api/links", { headers: authHeaders() });
     if (!res.ok) throw new Error("no se pudieron cargar los enlaces");
     return res.json();
   }
@@ -477,14 +576,14 @@
   async function updateLink(code, url) {
     const res = await fetch(`/api/links/${encodeURIComponent(code)}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { ...authHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify({ url }),
     });
     if (!res.ok) throw new Error((await res.json()).error || "error al actualizar");
   }
 
   async function deleteLink(code) {
-    const res = await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE" });
+    const res = await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE", headers: authHeaders() });
     if (!res.ok) throw new Error((await res.json()).error || "error al borrar");
   }
 

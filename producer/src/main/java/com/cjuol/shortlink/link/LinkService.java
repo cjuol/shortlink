@@ -8,6 +8,7 @@ import com.cjuol.shortlink.stats.ClickAggregateRepository;
 import com.cjuol.shortlink.stats.ClickCountryRepository;
 import com.cjuol.shortlink.stats.ClickDeviceRepository;
 import com.cjuol.shortlink.stats.ClickHourRepository;
+import com.cjuol.shortlink.user.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,7 +55,7 @@ public class LinkService {
     }
 
     @Transactional
-    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor, String style) {
+    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor, String style, User owner) {
         byte[] logo = logoCodec.decode(logoBase64);
         String code = generateUniqueCode();
         String shortUrl = baseUrl + "/" + code;
@@ -63,7 +64,9 @@ public class LinkService {
                 shortUrl, QrStyle.from(style), decodeLogo(logo), fgColor, bgColor);
 
         String variant = result.variant() == QrVariant.CONSERVATIVE ? "conservative" : null;
-        return linkRepository.save(new Link(code, longUrl, logo, fgColor, bgColor, style, variant, result.valid()));
+        Link link = new Link(code, longUrl, logo, fgColor, bgColor, style, variant, result.valid());
+        link.setOwner(owner);
+        return linkRepository.save(link);
     }
 
     @Transactional(readOnly = true)
@@ -73,8 +76,17 @@ public class LinkService {
     }
 
     @Transactional(readOnly = true)
-    public List<LinkSummary> listLinks() {
-        return linkRepository.listLinksWithClicks().stream()
+    public Link resolveOwned(String shortCode, User owner) {
+        Link link = resolve(shortCode);
+        if (link.getOwner() == null || !link.getOwner().getId().equals(owner.getId())) {
+            throw new ShortLinkNotFoundException(shortCode);
+        }
+        return link;
+    }
+
+    @Transactional(readOnly = true)
+    public List<LinkSummary> listLinks(User owner) {
+        return linkRepository.listLinksByOwner(owner.getId()).stream()
                 .map(row -> new LinkSummary(
                         (String) row[0],
                         (String) row[1],
@@ -85,15 +97,15 @@ public class LinkService {
     }
 
     @Transactional
-    public Link updateDestination(String shortCode, String newUrl) {
-        Link link = resolve(shortCode);
+    public Link updateDestination(String shortCode, String newUrl, User owner) {
+        Link link = resolveOwned(shortCode, owner);
         link.setLongUrl(newUrl);
         return linkRepository.save(link);
     }
 
     @Transactional
-    public void delete(String shortCode) {
-        Link link = resolve(shortCode);
+    public void delete(String shortCode, User owner) {
+        Link link = resolveOwned(shortCode, owner);
         clickAggregateRepository.deleteByShortCode(shortCode);
         clickDeviceRepository.deleteByShortCode(shortCode);
         clickHourRepository.deleteByShortCode(shortCode);

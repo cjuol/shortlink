@@ -1,6 +1,7 @@
 package com.cjuol.shortlink.stats;
 
 import com.cjuol.shortlink.link.LinkService;
+import com.cjuol.shortlink.user.User;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +30,8 @@ public class StatsService {
     }
 
     @Transactional(readOnly = true)
-    public ClickStats statsFor(String shortCode) {
-        linkService.resolve(shortCode); // 404 if the link does not exist
+    public ClickStats statsFor(String shortCode, User owner) {
+        linkService.resolveOwned(shortCode, owner); // 404 if the link does not exist or is not owned
 
         long total = clickAggregateRepository.totalClicks(shortCode);
         List<ClickStats.DailyCount> byDay = clickAggregateRepository.dailyClicks(shortCode).stream()
