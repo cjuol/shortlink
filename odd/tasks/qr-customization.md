@@ -26,3 +26,4 @@ Objetivo: permitir personalizar el código QR de cada enlace corto con un logo s
 - L3 — 2026-12-11 — Contexto: QR base ya commiteado en `feat/qr` (72f9c46) con ZXing 3.5.3 (core + javase). Worktree aislado para no pisar al agente de analítica.
 - L4 — 2026-12-11 — Diseño: logo como base64 en el request JSON (más simple que multipart para la UI actual), almacenado como `bytea` en Postgres. Colores `#RRGGBB` opcionales. Corrección H siempre (robusto con logo). Overlay ~22% del tamaño, con padding del color de fondo.
 - L5 — 2026-12-11 — Verificación end-to-end (stack aislado puerto 8090): create sin personalización (QR b/n), con colores (`#3bf07e`/`#0a0e0c` → 2 colores exactos), con logo (píxel central = color del logo, overlay OK). Errores 400: color inválido, base64 inválido, no-imagen, logo >512 KB. Backward compatible (links existentes sin logo/color → b/n).
+- L6 — 2026-12-11 — Commit: eac3826 (work-unit único, todos los T1..T5).
