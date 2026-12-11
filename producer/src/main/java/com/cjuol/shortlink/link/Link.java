@@ -35,19 +35,27 @@ public class Link {
     @Column(length = 7)
     private String bgColor;
 
+    @Column(length = 16)
+    private String style;
+
     protected Link() {
     }
 
     public Link(String shortCode, String longUrl) {
-        this(shortCode, longUrl, null, null, null);
+        this(shortCode, longUrl, null, null, null, null);
     }
 
     public Link(String shortCode, String longUrl, byte[] logo, String fgColor, String bgColor) {
+        this(shortCode, longUrl, logo, fgColor, bgColor, null);
+    }
+
+    public Link(String shortCode, String longUrl, byte[] logo, String fgColor, String bgColor, String style) {
         this.shortCode = shortCode;
         this.longUrl = longUrl;
         this.logo = logo;
         this.fgColor = fgColor;
         this.bgColor = bgColor;
+        this.style = style;
         this.createdAt = Instant.now();
     }
 
@@ -77,5 +85,9 @@ public class Link {
 
     public String getBgColor() {
         return bgColor;
+    }
+
+    public String getStyle() {
+        return style;
     }
 }

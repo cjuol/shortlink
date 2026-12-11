@@ -15,6 +15,8 @@ public record CreateLinkRequest(
         String fgColor,
 
         @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "bgColor must be #RRGGBB")
-        String bgColor
+        String bgColor,
+
+        String style
 ) {
 }

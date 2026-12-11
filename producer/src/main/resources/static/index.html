@@ -114,6 +114,17 @@
     border-radius: 6px;
     cursor: pointer;
   }
+  .qr-options select {
+    flex: none;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: .8rem;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
   .qr-preview { margin-top: 18px; }
   .qr-preview img {
     display: block;
@@ -171,6 +182,13 @@
         <button type="submit">acortar</button>
       </form>
       <div class="qr-options">
+        <label class="opt">estilo
+          <select id="style" aria-label="Estilo del QR">
+            <option value="classic" selected>clásico</option>
+            <option value="marca">marca</option>
+            <option value="artistico">artístico</option>
+          </select>
+        </label>
         <label class="opt">logo
           <input id="logo" type="file" accept="image/png,image/jpeg" aria-label="Logo del QR (opcional)" />
         </label>
@@ -247,8 +265,8 @@
   function hide(el) { el.classList.remove("show"); }
   function hideError() { hide(createError); hide(statsError); }
 
-  async function createShort(url, logoBase64, fgColor, bgColor) {
-    const body = { url, fgColor, bgColor };
+  async function createShort(url, logoBase64, fgColor, bgColor, style) {
+    const body = { url, fgColor, bgColor, style };
     if (logoBase64) {
       body.logo = logoBase64;
     }
@@ -289,6 +307,7 @@
       data: url || "https://ejemplo.com",
       fgColor: document.getElementById("fg-color").value,
       bgColor: document.getElementById("bg-color").value,
+      style: document.getElementById("style").value,
     };
     if (logoBase64Cache) body.logo = logoBase64Cache;
     try {
@@ -315,6 +334,7 @@
   document.getElementById("url").addEventListener("input", debounce(renderPreview, 300));
   document.getElementById("fg-color").addEventListener("input", renderPreview);
   document.getElementById("bg-color").addEventListener("input", renderPreview);
+  document.getElementById("style").addEventListener("change", renderPreview);
   renderPreview();
 
   async function loadStats(code) {
@@ -331,14 +351,15 @@
         document.getElementById("url").value.trim(),
         logoBase64Cache,
         document.getElementById("fg-color").value,
-        document.getElementById("bg-color").value
+        document.getElementById("bg-color").value,
+        document.getElementById("style").value
       );
       lastCode = link.shortCode;
       shortUrl.textContent = link.shortUrl;
       document.getElementById("qr-img").src = link.qrUrl;
       const qrDownload = document.getElementById("qr-download");
       qrDownload.href = link.qrUrl;
-      qrDownload.download = link.shortCode + ".png";
+      qrDownload.download = link.shortCode + ".svg";
       show(createResult);
     } catch (err) {
       createError.textContent = err.message;

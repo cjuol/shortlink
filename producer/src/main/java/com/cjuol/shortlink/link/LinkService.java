@@ -21,10 +21,10 @@ public class LinkService {
     }
 
     @Transactional
-    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor) {
+    public Link create(String longUrl, String logoBase64, String fgColor, String bgColor, String style) {
         byte[] logo = logoCodec.decode(logoBase64);
         String code = generateUniqueCode();
-        return linkRepository.save(new Link(code, longUrl, logo, fgColor, bgColor));
+        return linkRepository.save(new Link(code, longUrl, logo, fgColor, bgColor, style));
     }
 
     @Transactional(readOnly = true)
