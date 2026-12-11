@@ -26,12 +26,28 @@ public class Link {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(columnDefinition = "bytea")
+    private byte[] logo;
+
+    @Column(length = 7)
+    private String fgColor;
+
+    @Column(length = 7)
+    private String bgColor;
+
     protected Link() {
     }
 
     public Link(String shortCode, String longUrl) {
+        this(shortCode, longUrl, null, null, null);
+    }
+
+    public Link(String shortCode, String longUrl, byte[] logo, String fgColor, String bgColor) {
         this.shortCode = shortCode;
         this.longUrl = longUrl;
+        this.logo = logo;
+        this.fgColor = fgColor;
+        this.bgColor = bgColor;
         this.createdAt = Instant.now();
     }
 
@@ -49,5 +65,17 @@ public class Link {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public byte[] getLogo() {
+        return logo;
+    }
+
+    public String getFgColor() {
+        return fgColor;
+    }
+
+    public String getBgColor() {
+        return bgColor;
     }
 }

@@ -30,7 +30,7 @@ public class QrController {
     public ResponseEntity<byte[]> qr(@PathVariable String shortCode) {
         Link link = linkService.resolve(shortCode);
         String shortUrl = baseUrl + "/" + link.getShortCode();
-        byte[] png = qrService.png(shortUrl);
+        byte[] png = qrService.png(shortUrl, link.getLogo(), link.getFgColor(), link.getBgColor());
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.IMAGE_PNG_VALUE)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + shortCode + ".png\"")
